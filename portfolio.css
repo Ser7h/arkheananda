@@ -2,6 +2,7 @@
 .cabeca-catalogo { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(12rem, .75fr); gap: 2.2rem; align-items: center; padding-block: clamp(3rem, 5.5vw, 6rem); }
 .cabeca-catalogo h1 { font-size: clamp(3.1rem, 6.8vw, 7rem); line-height: 1; margin: .23em 0; }
 .lead-catalogo { max-width: 43ch; font-size: clamp(1.08rem, 1.7vw, 1.48rem); color: var(--texto); }
+.destino-marca { display: block; margin-top: .15em; font: 560 .8em/1.35 var(--sans); }
 .capa-caderno { width: min(100%, 34vw, 26.25rem); justify-self: end; mix-blend-mode: multiply; }
 .sumario { color: var(--palha); background: var(--tinta); }
 .sumario-grade, .folio-grade { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); column-gap: clamp(2rem, 8vw, 9rem); }
@@ -120,6 +121,9 @@
   .catalogo .limite { width: 100%; max-width: none; margin-inline: 0; }
   .catalogo .pular, .rodape-institucional, .consulta-area, .sumario .falar,
   .escolha-catalogo, .outra-familia, .remissao, .foto-indice { display: none; }
+  #residuos .consulta-area { display: inline-block; min-height: 0; margin-top: 2mm; font-size: 10pt; }
+  #residuos .consulta-area span { display: none; }
+  #residuos .consulta-area::after { content: " · " attr(href); font-weight: 500; }
   .catalogo h1, .catalogo h2, .catalogo h3, .catalogo a, .catalogo p, .catalogo .rubrica, .catalogo .estagio, .catalogo strong { color: #191919; }
   .rubrica::before { background: #424242; }
   .cabeca-catalogo { display: grid; grid-template-columns: 1fr 54mm; gap: 4mm; align-items: center; padding-block: 15mm 10mm; }
