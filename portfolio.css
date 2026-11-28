@@ -121,9 +121,9 @@
   .catalogo .limite { width: 100%; max-width: none; margin-inline: 0; }
   .catalogo .pular, .rodape-institucional, .consulta-area, .sumario .falar,
   .escolha-catalogo, .outra-familia, .remissao, .foto-indice { display: none; }
-  #residuos .consulta-area { display: inline-block; min-height: 0; margin-top: 2mm; font-size: 10pt; }
-  #residuos .consulta-area span { display: none; }
-  #residuos .consulta-area::after { content: " · " attr(href); font-weight: 500; }
+  :is(#residuos, #producao) .consulta-area { display: inline-block; min-height: 0; margin-top: 2mm; font-size: 10pt; }
+  :is(#residuos, #producao) .consulta-area span { display: none; }
+  :is(#residuos, #producao) .consulta-area::after { content: " · " attr(href); font-weight: 500; }
   .catalogo h1, .catalogo h2, .catalogo h3, .catalogo a, .catalogo p, .catalogo .rubrica, .catalogo .estagio, .catalogo strong { color: #191919; }
   .rubrica::before { background: #424242; }
   .cabeca-catalogo { display: grid; grid-template-columns: 1fr 54mm; gap: 4mm; align-items: center; padding-block: 15mm 10mm; }
