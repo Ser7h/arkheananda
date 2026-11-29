@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Referência de biodigestão de orgânicos | ArkheAnanda</title>
+  <link rel="stylesheet" href="simulador.css"><script src="biodigestao.js" defer></script>
+  <style>
+    .consulta{max-width:800px;margin:0 auto;padding:20px clamp(18px,4vw,42px) 55px}
+    .consulta header{border-bottom:1px solid var(--linha);padding-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .consulta h1{font:500 clamp(2rem,5vw,3.5rem)/1.04 var(--serif);margin:26px 0 12px}
+    .consulta p,.consulta h2{margin:0 0 14px}.consulta form{margin:24px 0}
+    .consulta output{display:block;font:500 1.55rem/1.2 var(--serif);padding:15px 0;border-top:1px solid var(--linha)}
+    .consulta .campos{margin-bottom:16px}.consulta .fonte-primaria{margin-top:20px}.consulta a{text-decoration:underline;text-underline-offset:.2em}
+  </style>
+</head><body><main class="consulta">
+  <header><img src="../assets/marca.svg" alt="ArkheAnanda" width="160" height="23"><a href="index.html">Voltar ao simulador</a></header>
+  <h1>Quanto custa a biodigestão por mês?</h1>
+  <p>A Sanepar publicou uma tabela de recebimento, tratamento e destinação de resíduos orgânicos com potencial de geração de biogás em São José dos Pinhais (PR). O preço depende da massa mensal e da proporção de sólidos voláteis nos sólidos totais.</p>
+  <form aria-label="Estimar a destinação mensal na tabela Sanepar"><div class="campos">
+    <label for="massa-mensal">Quantidade entregue no mês (t)<input id="massa-mensal" type="number" min="0" step="any" inputmode="decimal" placeholder="Ex. 30"></label>
+    <label for="teor-sv">Relação SV/ST do material (%)<input id="teor-sv" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Ex. 85"></label></div>
+    <output id="valor-mes" aria-live="polite">Informe a massa mensal e a relação SV/ST para calcular.</output><p id="conta-mes"></p>
+  </form>
+  <p><strong>A relação SV/ST vem do laudo.</strong> Se houver 85 g de sólidos voláteis por 100 g de sólidos totais, informe 85. A porcentagem de matéria seca no resíduo úmido é outra medida.</p>
+  <p>O credenciamento tem faturamento mínimo de 15 t/mês mesmo com entrega menor, reajuste contratual e enquadramento definido pela Sanepar após carga teste. A unidade exige resíduo a granel compatível com a biodigestão e exclui, entre outros materiais, madeira e embalagens. A consulta utiliza os preços nominais do edital de 15/06/2026.</p>
+  <p>O resultado cobre a destinação na planta. Transporte, caracterização, preparação do material e serviços da ArkheAnanda dependem do lote. Compare este cenário com a rota selecionada no simulador antes de decidir.</p>
+  <p class="fonte-primaria"><a href="https://www.sanepar.com.br/sites/default/files/media/files/EDITAL%20DE%20CREDENCIAMENTO%20RES%C3%8DDUOS%20ORG%C3%82NICOS%20N%C2%BA%20003_2026.pdf#page=15" target="_blank" rel="noopener noreferrer">Consultar a tabela no Anexo II do edital 003/2026 da Sanepar</a></p>
+</main></body></html>

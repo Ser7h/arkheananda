@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ee">
+  <meta name="description" content="Estime destinação e frete para seu lote de resíduos. Consulte valores documentados por rota, confira as fontes e compare com sua cotação.">
+  <title>Simulador de destinação de resíduos | ArkheAnanda</title>
+  <link rel="icon" href="../assets/simbolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="simulador.css">
+  <script src="catalogo.js" defer></script>
+  <script src="tarifas-comerciais.js" defer></script>
+  <script src="precos.js" defer></script>
+  <script src="referencias-destino.js" defer></script>
+  <script src="atualizacao-ipca.js" defer></script>
+  <script src="referencias-frete.js" defer></script>
+  <script src="compatibilidade.js" defer></script>
+  <script src="assessoria.js" defer></script>
+  <script src="caso-sementes.js" defer></script>
+  <script src="calculo.js" defer></script>
+  <script src="interface-pesquisa.js" defer></script>
+  <script src="interface.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#configuracao">Pular para o simulador</a>
+  <header class="cabecalho"><div class="largura barra">
+    <a class="marca" href="../index.html" aria-label="Página inicial da ArkheAnanda"><img src="../assets/marca.svg" width="597" height="85" alt="ArkheAnanda"></a>
+    <nav aria-label="Navegação"><a href="../index.html">Voltar ao site</a><a class="contato-topo" href="../index.html?assunto=residuos#contato">Atendimento</a></nav>
+  </div></header>
+  <main>
+    <section class="capa largura" aria-labelledby="titulo"><div class="abertura">
+      <img class="frente" src="../assets/carbono-circular.svg" width="688" height="108" alt="Carbono Circular">
+      <h1 id="titulo">Simulador de destinação de resíduos</h1>
+      <p>Informe o material e a quantidade para estimar a destinação. Compare rotas com preços documentados e acrescente o frete pela distância de ida ou pela sua cotação.</p>
+    </div><figure><img src="../assets/bagaco-usina-brasil-820.webp" srcset="../assets/bagaco-usina-brasil-820.webp 820w, ../assets/bagaco-usina-brasil-1536.webp 1536w" sizes="(max-width: 660px) 100vw, 40vw" width="820" height="560" alt="Bagaço de cana descarregado em uma usina."></figure></section>
+    <noscript><p class="largura aviso">Ative o JavaScript para calcular ou <a href="../index.html?assunto=residuos#contato">consulte o atendimento sobre o lote</a>.</p></noscript>
+    <div id="falha" class="largura aviso" role="status" hidden>O simulador não carregou. Reabra a página ou <a href="../index.html?assunto=residuos#contato">consulte o atendimento</a>.</div>
+    <div class="largura pagina" id="simulador" hidden>
+      <form id="configuracao" class="config" aria-label="Configurar simulação" novalidate>
+        <div class="resumo-movel"><div><small id="resumo-movel-fonte"></small><strong id="resumo-movel-preco"></strong></div><a class="atalho" href="#resultado">Ver projeção</a></div>
+        <div class="inicio-form"><h2>Dados do lote</h2></div>
+        <details class="etapa" open><summary><span class="contador" aria-hidden="true">1</span><span>Material e quantidade<small id="legenda-material"></small></span></summary>
+          <div class="conteudo-etapa"><div class="campos">
+            <label class="todo" for="residuo">Qual resíduo você quer destinar?<select id="residuo"></select></label>
+            <p class="ajuda todo" id="origem-material"></p>
+            <label for="quantidade">Quantidade por lote<input id="quantidade" type="number" min="0" step="any" inputmode="decimal" placeholder="Ex. 8"></label>
+            <label for="unidade">Unidade<select id="unidade"></select></label>
+            <div class="atalhos-lote todo"><button type="button" id="ver-cenarios">Comparar referências de destino</button><button type="button" id="estimar-frete">Estimar frete pela distância</button></div>
+            <label id="bloco-densidade" class="todo" for="densidade" hidden>Densidade do lote na condição de transporte (kg/m³)<input id="densidade" type="number" min="0" step="any" inputmode="decimal" aria-describedby="ajuda-densidade"><small id="ajuda-densidade">Use a densidade medida ou documentada quando precisar converter peso e volume.</small></label>
+            <div id="perguntas" class="campos todo"></div>
+            <label class="todo" for="dado-tecnico"><span id="rotulo-dado-tecnico">Medição do lote</span> <span class="opcional">(se disponível)</span><input id="dado-tecnico" type="text" maxlength="200" aria-describedby="ajuda-tecnica"><small id="ajuda-tecnica"></small></label>
+            <label class="todo" for="observacao">Observações sobre o material <span class="opcional">(opcional)</span><textarea id="observacao" maxlength="600" rows="2" placeholder="Por exemplo, se os lotes estão separados ou se há alguma mistura."></textarea></label>
+          </div></div>
+        </details>
+        <details class="etapa"><summary><span class="contador" aria-hidden="true">2</span><span>Origem e frequência<small id="legenda-coleta"></small></span></summary>
+          <div class="conteudo-etapa"><div class="campos">
+            <label for="municipio">Município de origem<input id="municipio" type="text" maxlength="110" autocomplete="off"></label>
+            <label for="uf">UF<select id="uf"><option value="">A confirmar</option></select></label>
+            <label for="origens">Pontos de retirada por lote<input id="origens" type="number" min="1" step="1" inputmode="numeric" value="1"></label>
+            <label for="condicao">Condição do carregamento<select id="condicao"><option value="">A confirmar</option><option>Há equipamento na origem</option><option>Será necessário levar equipamento</option><option>Carregamento manual previsto</option><option>Outra condição</option></select></label>
+            <label for="cobertura-carga" id="bloco-cobertura-carga" class="todo" hidden>Quem assume o custo desse carregamento?<select id="cobertura-carga"><option value="">Ainda preciso confirmar</option><option value="adicional">O prestador vai cobrar à parte</option><option value="incluido">Já está incluído em um valor cotado</option><option value="gerador">O gerador assume com recursos próprios</option></select></label>
+            <label for="valor-carga" id="bloco-valor-carga" class="todo" hidden>Carregamento ou mobilização (R$/lote)<input id="valor-carga" type="number" min="0" step="any" inputmode="decimal"><small id="ajuda-valor-carga">Informe a cobrança separada do prestador para este lote.</small></label>
+            <label for="frequencia">Frequência do serviço<select id="frequencia"><option value="lote">Lote único</option><option value="semanal">Por semana</option><option value="mensal">Por mês</option><option value="anual">Por ano</option></select></label>
+            <label for="repeticoes" id="bloco-repeticoes" hidden><span id="rotulo-repeticoes">Lotes iguais no período</span><input id="repeticoes" type="number" min="1" step="1" inputmode="numeric" value="1"></label>
+          </div><p class="explicacao" id="nota-origens" hidden>Considere o percurso entre todas as retiradas ao informar o frete. A quantidade acima corresponde ao conjunto das origens.</p></div>
+        </details>
+        <details class="etapa" id="etapa-valores"><summary><span class="contador" aria-hidden="true">3</span><span>Destinação e tarifa<small id="legenda-tarifas"></small></span></summary>
+          <div class="conteudo-etapa"><div class="rota-lote"><h3>Destino a avaliar</h3><p id="rota-avaliar"></p><p id="rota-confirmar"></p></div>
+          <div class="campos destino-campos">
+            <label for="status-destino">Situação do destino para este lote<select id="status-destino" aria-describedby="ajuda-aceite"><option value="consultar">Ainda preciso consultar</option><option value="analise">O destino está avaliando</option><option value="cotado">Já recebi cotação para este lote</option><option value="aceito">O destino confirmou que aceita o lote</option></select><small id="ajuda-aceite">A cotação ou o aceite precisa cobrir o material nas condições informadas.</small></label>
+            <label for="destino-lote">Unidade ou município de destino <span class="opcional">(se conhecido)</span><input id="destino-lote" type="text" maxlength="120"></label>
+          </div>
+          <fieldset class="fonte"><legend>Que valores deseja usar no destino?</legend><div class="radios"><label><input type="radio" name="base" value="pesquisa" checked> Referências de pesquisa</label><label><input type="radio" name="base" value="proprio"> Minha cotação</label><label id="opcao-comercial" hidden><input type="radio" name="base" value="comercial"> Tarifa comercial vigente</label><label><input type="radio" name="base" value="exemplo"> Exemplo ilustrativo</label></div></fieldset>
+          <p class="explicacao" id="base-info"></p>
+          <div class="pesquisa-cenario" id="bloco-pesquisa-destino" hidden>
+            <label for="cenario-destino">Rota ou preço documental para comparar<select id="cenario-destino"></select></label>
+            <label id="bloco-condicao-rota" for="condicao-rota" class="linha-check" hidden><input type="checkbox" id="condicao-rota"><span id="texto-condicao-rota"></span></label>
+            <p id="referencia-destino-nota"></p><div class="citacao" id="referencia-destino-fonte"></div>
+            <div id="bloco-fonte-tecnica" hidden><strong class="rotulo-citacao">Evidência técnica da rota</strong><div class="citacao" id="referencia-tecnica-fonte"></div></div>
+            <label id="bloco-frete-discriminado" for="frete-discriminado" class="linha-check" hidden><input type="checkbox" id="frete-discriminado">Simular supondo que a referência cobre apenas a destinação na entrada da unidade.</label>
+            <a href="referencias-de-precos.pdf" target="_blank" rel="noopener">Consultar referências dos 20 resíduos (PDF)</a>
+            <p id="outra-rota-biogas" hidden><a href="biodigestao.html" target="_blank" rel="noopener">Comparar com o preço mensal de biodigestão da Sanepar (PR)</a></p>
+          </div>
+          <div class="campos">
+            <label for="base-tarifa">Unidade cobrada pelo destino<select id="base-tarifa"><option value="t">Por tonelada (R$/t)</option><option value="kg">Por quilograma (R$/kg)</option><option value="m3">Por metro cúbico (R$/m³)</option></select></label>
+            <label for="tarifa"><span id="rotulo-tarifa">Destinação (R$/t)</span><input id="tarifa" type="number" inputmode="decimal" min="0" step="any"></label>
+            <p id="custo-da-rota" class="ajuda todo"></p>
+            <p id="nota-tarifa-global" class="ajuda todo" hidden></p>
+            <label id="opcao-rejeito" class="linha-check todo" for="separar-rejeito"><input type="checkbox" id="separar-rejeito">O destino cobra outra tarifa pela parte rejeitada</label>
+            <div class="campos todo" id="bloco-rejeito" hidden>
+              <label for="percentual-rejeito">Fração rejeitada da massa recebida (%)<input type="number" id="percentual-rejeito" min="0" max="100" step="any" inputmode="decimal"></label>
+              <label for="tarifa-rejeito">Destinação do rejeito (R$/t)<input type="number" id="tarifa-rejeito" min="0" step="any" inputmode="decimal"></label>
+              <p class="ajuda todo">Use a divisão de massa prevista na cotação. A tarifa principal incide apenas na parte aceita.</p>
+            </div>
+          </div></div>
+        </details>
+        <details class="etapa" id="etapa-frete"><summary><span class="contador" aria-hidden="true">4</span><span>Frete e serviços do lote<small id="legenda-frete"></small></span></summary>
+          <div class="conteudo-etapa"><div class="campos">
+            <label for="modo-frete" class="todo">Como considerar o frete?<select id="modo-frete"><option value="pesquisa">Estimar pela referência pública da ANTT</option><option value="pendente">Ainda preciso cotar o frete</option><option value="km">Por quilômetro e viagem</option><option value="porViagem">Valor por viagem</option><option value="fechado">Valor fixo para todo o lote</option><option value="incluso">Já incluso na tarifa do destino</option><option value="direto">Pago à parte ao transportador</option><option value="entregaCliente">Vou entregar com transporte próprio</option><option value="somenteDestino">Calcular apenas destinação</option></select></label>
+            <div id="bloco-frete-pesquisa" class="campos todo pesquisa-cenario" hidden>
+              <p class="todo">Simule o piso de um transporte contratado por lotação, com veículo completo e uma origem e um destino por viagem. O perfil de carga, três eixos e a ausência de retorno obrigatório são hipóteses iniciais editáveis. Informe as viagens ou a capacidade do veículo.</p>
+              <label for="pesquisa-km">Distância de ida carregada (km)<input id="pesquisa-km" type="number" min="0" inputmode="decimal" step="any" placeholder="Ex. 150"></label>
+              <label for="pesquisa-eixos">Número de eixos do veículo<select id="pesquisa-eixos"></select></label>
+              <label class="todo" for="pesquisa-perfil">Perfil de carga para a simulação<select id="pesquisa-perfil"></select></label>
+              <label class="todo" for="pesquisa-retorno">Como considerar o retorno vazio?<select id="pesquisa-retorno"><option value="naoAplicavel">Simular sem parcela obrigatória de retorno</option><option value="obrigatorio">Simular retorno vazio obrigatório conforme a regra da ANTT</option><option value="indefinido">Ainda preciso verificar o enquadramento</option></select></label>
+              <label class="todo" for="pesquisa-km-volta" id="bloco-km-pesquisa-volta" hidden>Distância efetiva de retorno vazio (km)<input id="pesquisa-km-volta" type="number" min="0" inputmode="decimal" step="any"></label>
+              <label class="linha-check todo" id="bloco-origens-pesquisa" for="pesquisa-origens" hidden><input type="checkbox" id="pesquisa-origens">Cada viagem parte de uma única origem, com a mesma distância informada.</label>
+              <p id="referencia-frete-nota" class="todo"></p><div class="citacao todo" id="referencia-frete-fonte"></div>
+              <details id="comparaveis-frete" class="comparaveis-frete todo" hidden><summary>Consultar operações de transporte pesquisadas</summary><div id="mercado-frete"></div></details>
+            </div>
+            <label for="forma-direto" class="todo" id="bloco-direto" hidden>Forma de cobrança do transportador<select id="forma-direto"><option value="pendente">Ainda sem valor</option><option value="fechado">Valor fixo para todo o lote</option><option value="porViagem">Valor por viagem</option><option value="km">Por quilômetro e viagem</option></select></label>
+            <label for="frete" id="bloco-fechado" class="todo">Frete total do lote (R$)<input id="frete" type="number" inputmode="decimal" min="0" step="any"></label>
+            <label for="frete-viagem" id="bloco-frete-viagem" class="todo" hidden>Frete de uma viagem (R$)<input id="frete-viagem" type="number" inputmode="decimal" min="0" step="any"></label>
+            <div id="bloco-km" class="campos todo" hidden>
+              <label for="modo-distancia">Qual percurso foi cotado?<select id="modo-distancia"><option value="idaVolta">Ida e retorno</option><option value="faturavel">Já sei o total cobrado por viagem</option></select></label>
+              <label for="tarifa-km">Frete (R$/veículo-km)<input id="tarifa-km" type="number" inputmode="decimal" min="0" step="any"></label>
+              <label id="bloco-ida" for="km-ida">Distância de ida (km)<input id="km-ida" type="number" inputmode="decimal" min="0" step="any"></label>
+              <label id="bloco-retorno-igual" class="linha-check" for="retorno-igual"><input id="retorno-igual" type="checkbox" checked>Retorno cobrado igual à ida</label>
+              <label id="bloco-volta" for="km-volta" hidden>Retorno cobrado (km)<input id="km-volta" type="number" inputmode="decimal" min="0" step="any"><small>Informe zero se o retorno não for cobrado.</small></label>
+              <label id="bloco-percurso" for="km" hidden>Km totais cobrados por viagem<input id="km" type="number" inputmode="decimal" min="0" step="any"></label>
+            </div>
+            <div id="bloco-numero-viagens" class="campos todo" hidden>
+              <label class="todo" for="modo-viagens">Como obter o número de viagens?<select id="modo-viagens"><option value="capacidade">Calcular pela capacidade do veículo</option><option value="manual">Informar quantas viagens terá o lote</option></select></label>
+              <label id="bloco-viagens-manuais" for="viagens" hidden>Viagens por lote<input id="viagens" type="number" inputmode="numeric" min="1" step="1"></label>
+              <label class="todo" id="bloco-limite" for="limite-capacidade">Qual limite de carga considerar?<select id="limite-capacidade"><option value="peso">Peso útil</option><option value="volume">Volume útil</option><option value="ambos">Peso e volume úteis</option></select></label>
+              <label id="bloco-carga" for="capacidade-t">Capacidade útil (t/viagem)<input id="capacidade-t" type="number" min="0" step="any" inputmode="decimal"></label>
+              <label id="bloco-volume" for="capacidade-m3" hidden>Volume útil (m³/viagem)<input id="capacidade-m3" type="number" min="0" step="any" inputmode="decimal"></label>
+              <p class="ajuda todo" id="nota-viagens">Para trajetos diferentes, use o frete total cotado para o lote.</p>
+            </div>
+            <label class="linha-check todo" for="incluir-adicionais"><input type="checkbox" id="incluir-adicionais">Incluir outros serviços por lote</label>
+            <div class="campos todo" id="bloco-adicionais" hidden><label for="escopo-adicionais">Quais serviços foram cobrados à parte?<input id="escopo-adicionais" type="text" maxlength="100" placeholder="Ex. análise de uma amostra"></label><label for="adicionais">Valor desses serviços (R$/lote)<input id="adicionais" type="number" min="0" step="any" inputmode="decimal"></label><p class="ajuda todo">Inclua apenas serviços que ainda não foram lançados no carregamento, frete ou destino.</p></div>
+          </div></div>
+        </details>
+      </form>
+      <aside class="projecao" id="resultado" tabindex="-1" aria-labelledby="titulo-resultado"><div class="caixa-resultado">
+        <div class="resultado-topo"><h2 id="titulo-resultado">Sua projeção</h2><span id="etiqueta-base"></span></div>
+        <p class="nome-lote" id="resumo-lote"></p><p id="estado-total" class="titulo-total"></p><strong class="grande" id="total"></strong>
+        <p class="exp-resultado" id="qualifica"></p>
+        <p id="rota-rapida" class="rota-rapida" hidden></p><a id="atalho-fontes" class="link-texto" href="#referencias-documentais" hidden>Conferir fontes e cobertura</a>
+        <dl class="indicadores" id="indicadores"></dl><div id="partes" class="partes"></div>
+        <p class="conta-curta" id="viagens-resultado" hidden></p>
+        <div id="mensagens-calculo" class="pendencia" hidden><p id="rotulo-pendencias"></p><ul id="pendencias-calculo"></ul></div>
+        <div class="acoes"><button type="button" id="abrir-tarifas" class="botao primario">Informar minha tarifa</button><button type="button" class="link-texto acao-frete" id="abrir-frete">Editar frete</button><a href="#memoria" class="link-texto">Ver a conta</a></div>
+      </div></aside>
+    </div>
+    <section class="largura resumo" id="resumo" tabindex="-1" hidden aria-labelledby="titulo-resumo">
+      <div class="cab-resumo"><div><img class="print-marca" src="../assets/marca.svg" width="597" height="85" alt="ArkheAnanda"><h2 id="titulo-resumo">Resumo da simulação</h2><p id="resumo-nome"></p></div><button type="button" id="imprimir" class="botao linha">Imprimir ou salvar PDF</button></div>
+      <div id="papel-projecao" class="papel-projecao"></div>
+      <section id="memoria" class="memoria" tabindex="-1" aria-labelledby="titulo-memoria">
+        <h3 id="titulo-memoria">Como o custo foi calculado</h3>
+        <dl class="conta" id="conta-lote"></dl>
+      </section>
+      <section class="fontes-resumo" id="referencias-documentais" tabindex="-1" hidden><h3>Fontes e cobertura da estimativa</h3><div id="fontes-utilizadas"></div></section>
+      <div class="detalhes-resumo"><article><h3>Dados considerados</h3><dl class="ficha" id="ficha-dados"></dl></article><article><h3>Para confirmar a proposta</h3><ul class="lista" id="itens-confirmar"></ul><h3 class="documentos">Documentos que ajudam</h3><ul class="lista" id="itens-documentar"></ul></article></div>
+      <div class="proximos"><h3>Como seguir com o lote</h3><ol id="etapas-finais"></ol></div>
+      <div class="contato"><div><h3>Peça uma cotação para o lote</h3><p>Ao abrir o WhatsApp, o material, a quantidade, o município e os valores da simulação entram em um rascunho. Você revisa a mensagem e decide se quer enviá-la.</p></div><div class="acoes"><button type="button" id="copiar" class="botao linha">Copiar resumo completo</button><a id="abrir-whatsapp" href="https://wa.me/556296950868" target="_blank" rel="noopener noreferrer" class="botao primario">Pedir cotação no WhatsApp</a></div></div>
+      <p id="retorno" role="status" aria-live="polite"></p><div id="copia-manual" hidden><label for="texto-copia">Selecione e copie o resumo<textarea id="texto-copia" readonly></textarea></label></div>
+      <p class="ressalva">Projeção para planejamento. A proposta depende da caracterização, do aceite do lote pelo destino e da confirmação das condições comerciais. O comprovante de destinação corresponde ao serviço efetivamente realizado.</p>
+      <p class="nota-sessao">Os dados de cada material ficam nesta aba do navegador durante a sessão.</p>
+    </section>
+  </main><footer class="rodape"><div class="largura"><a href="../index.html">ArkheAnanda</a><a href="../index.html?assunto=residuos#contato">Atendimento</a><a href="https://carbonocircular.com.br/sobre-o-conteudo.html#fotografias">Crédito fotográfico</a></div></footer>
+</body>
+</html>
