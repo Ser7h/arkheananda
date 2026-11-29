@@ -252,7 +252,7 @@
         if(e.limiteCapacidade!=='volume') limites.push(medida(r.massaT,'t')+' ÷ '+medida(e.capacidadeT,'t/viagem'));
         if(e.limiteCapacidade!=='peso') limites.push(medida(r.volumeM3,'m³')+' ÷ '+medida(e.capacidadeM3,'m³/viagem'));
         linhas.push(['Viagens do lote',limites.join(' e ')+' → '+medida(r.viagensCalculadas,'viagem(ns)')+'. '+(limites.length>1?'Vale o limite que exige mais viagens. ':'')+'A última carga conta como uma viagem inteira.']);
-      } else linhas.push(['Viagens do lote',medida(r.viagensCalculadas,'viagem(ns)')+' informada(s) na cotação.']);
+      } else linhas.push(['Viagens do lote',medida(r.viagensCalculadas,'viagem(ns)')+' na simulação.']);
       if(forma==='km') {
         if(e.modoDistancia==='idaVolta') linhas.push(['Percurso por viagem',medida(e.kmIda,'km')+' de ida + '+medida(e.retornoIgual?e.kmIda:e.kmVolta,'km')+' de retorno = '+medida(r.kmFaturaveisPorViagem,'km faturáveis')]);
         linhas.push(['Frete do lote',medida(r.kmFaturaveisPorViagem,'km/viagem')+' × '+medida(r.viagensCalculadas,'viagem(ns)')+' × '+cotacao(e.tarifaKm)+'/km = '+dinheiro(r.frete)]);
@@ -275,15 +275,20 @@
     }
     const ref=fonte==='exemplo'?window.PrecosResiduos.consultarExemplo(item.id):window.PrecosResiduos.consultar(item.id);
     const propria=fonte==='proprio',doc=fonte==='pesquisa',didatico=fonte==='exemplo',cenario=pesquisa.destino(item.id);
-    const origemPreco=propria?(Number.isFinite(numero('tarifa')) && numero('tarifa')>=0?'Cotação informada':'Cotação a preencher'):
-      doc?(cenario.documento?'Referência de pesquisa':'Destino sob consulta'):didatico?'Exemplo ilustrativo':'Referência comercial';
+    const situacao=valor('status-destino'), confirmado=situacao==='aceito';
+    const tarifaPreliminar=propria && situacao!=='cotado';
+    let origemPreco;
+    if (propria) {
+      origemPreco=tarifaPreliminar?'Estimativa preliminar':'Cotação informada';
+    } else {
+      origemPreco=doc?(cenario.documento?'Referência de pesquisa':'Destino sob consulta'):didatico?'Exemplo ilustrativo':'Referência comercial';
+    }
     const respostas=Object.fromEntries(item.perguntas.map(p=>[p.id,valor('q-'+p.id)]));
     for(const p of item.perguntas) texto('impacto-'+p.id,p.efeitos?.[respostas[p.id]] || p.impacto || '');
     const condicionantes=item.perguntas.filter(p=>p.requerConsulta?.includes(respostas[p.id]));
     const especifica=item.cotacaoEspecifica || condicionantes.length>0;
-    const situacao=valor('status-destino'), confirmado=situacao==='aceito', cotado=confirmado||situacao==='cotado';
-    const embargo=especifica && !didatico && !doc && (!propria || !cotado);
-    const motivo=propria?'Indique se o destino já cotou ou aceitou este lote para aplicar sua tarifa específica.':'Use uma cotação específica do destino para esta condição do lote.';
+    const embargo=especifica && fonte==='comercial';
+    const motivo='Esta tabela comercial exige cotação específica para o lote. Para simular, selecione “Minha estimativa ou cotação” e informe uma tarifa.';
     const restricaoTecnica=doc && cenario.documento ? (window.CompatibilidadePesquisa ? window.CompatibilidadePesquisa.verificar(item.id,cenario,respostas) || '' : 'Verificação da compatibilidade da rota indisponível. Consulte o destino ou use sua cotação específica.') : '';
     const condicaoPendente=doc && cenario.condicao && !el('condicao-rota').checked;
     const restricao=restricaoTecnica || (condicaoPendente?'Para usar esse preço, selecione na etapa de destinação a hipótese de tratamento remunerado para o seu lote.':'');
@@ -311,7 +316,7 @@
     const un=sigla(e.baseTarifa);
     texto('rotulo-repeticoes','Quantos lotes iguais por '+periodo+'?');
     texto('rotulo-tarifa',(e.modoFrete==='incluso'?'Tarifa com transporte':e.separarRejeito?'Tarifa da fração aceita':'Tarifa de destinação')+' (R$/'+un+')');
-    const fraseBase=propria ? 'Informe o preço e a unidade da sua cotação. Use zero somente se a isenção estiver confirmada.' : doc?'Escolha o registro que melhor representa o destino desejado. Os preços mantêm a data, a localidade e a unidade dos documentos.':(ref?.descricao || 'Tarifa a consultar.')+(ref?.validade?' Vigência até '+ref.validade.split('-').reverse().join('/')+'.':'');
+    const fraseBase=propria ? 'Informe a tarifa que deseja simular e a unidade de cobrança. Você pode usar um preço preliminar enquanto aguarda a cotação. Use zero somente se a isenção estiver confirmada.' : doc?'Escolha o registro que melhor representa o destino desejado. Os preços mantêm a data, a localidade e a unidade dos documentos.':(ref?.descricao || 'Tarifa a consultar.')+(ref?.validade?' Vigência até '+ref.validade.split('-').reverse().join('/')+'.':'');
     texto('base-info',fraseBase+(embargo?' '+motivo:''));
     if(doc){
       texto('referencia-destino-nota',unico([restricao,cenario.classe,cenario.nota,cenario.limite]).join(' · '));
@@ -335,12 +340,17 @@
     const fora=['somenteDestino','entregaCliente'].includes(e.modoFrete);
     const valorLote=r.completo?r.total:r.subtotal;
     const referenciaExterna=doc||comFretePesquisa||e.incluirAssessoria;
-    const tituloValor=r.completo?(referenciaExterna?'Componentes estimados por lote'+(fora?', sem frete adicional':''):fora?'Serviço por lote, sem transporte':'Custo estimado por lote'):(valorLote===null?'Custo do lote':'Subtotal dos itens com valor');
+    let tituloValor=valorLote===null?'Custo do lote':'Subtotal dos itens com valor';
+    if (r.completo) {
+      if (referenciaExterna) tituloValor='Componentes estimados por lote'+(fora?', sem frete adicional':'');
+      else if (fora) tituloValor='Serviço estimado por lote, sem transporte';
+      else tituloValor='Total estimado do lote';
+    }
     texto('estado-total',tituloValor);texto('total',valorLote===null?'A calcular':dinheiro(valorLote));
     texto('resumo-movel-fonte',origemPreco+(fora?' · sem frete':''));
     texto('resumo-movel-preco',valorLote===null?'Valor a calcular':dinheiro(valorLote)+(r.completo?' / lote':' · subtotal'));
     const avisoBase=doc?(cenario.documento?'O preço do destino vem do documento selecionado. A compatibilidade da rota com este lote precisa ser confirmada.':cenario.nota):
-      didatico?'A tarifa de destinação é fictícia e serve para testar a conta.':propria?'Projeção com os valores informados.':fraseBase;
+      didatico?'A tarifa de destinação é fictícia e serve para testar a conta.':tarifaPreliminar?'A tarifa de destinação informada é preliminar. Confirme o preço com a unidade receptora.':propria?'Projeção com os valores informados.':fraseBase;
     let aviso=restricao || (embargo?motivo:(valorLote===null && propria?'Informe quantidade e tarifa para calcular a destinação.':avisoBase));
     const hipoteseFrete=freteDiscriminado && el('frete-discriminado').checked;
     if(hipoteseFrete) aviso+=' A conta supõe que o transporte está fora do preço documental. Confirme a cobertura na proposta.';
@@ -377,7 +387,7 @@
     if(recorrente && e.lotesPorPeriodo===null) faltas.push('Quantidade de lotes por '+periodo);
     mostrar('mensagens-calculo',faltas.length>0);
     texto('rotulo-pendencias','Para completar os valores');lista('pendencias-calculo',faltas);
-    texto('abrir-tarifas',propria?'Informar ou editar tarifa':'Usar minha cotação');
+    texto('abrir-tarifas',propria?'Editar minha tarifa':'Informar minha tarifa');
     const contas=memoria(e,r,forma,escopo,quantidade,preco,embargo,restricao);
     if(sobreposicao) contas.push(['Frete em comparação','O frete aparece separadamente e fica fora do subtotal, pois a fonte não discrimina sua cobertura.']);
     if(hipoteseFrete) contas.push(['Hipótese sobre o frete','A simulação considera o valor documental apenas na entrada da unidade. A cobertura precisa ser confirmada com o destino.']);
