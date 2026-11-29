@@ -12,17 +12,23 @@
 .download-servicos { display: inline-flex; min-height: 44px; gap: .65rem; align-items: center; justify-self: end; font-size: .92rem; font-weight: 650; text-decoration-color: var(--argila); text-decoration-thickness: 1px; }
 .download-servicos .icone { width: 1rem; color: var(--argila); }
 .panorama, .demais-servicos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1.4rem,2.5vw,2.8rem); }
-.panorama a, .demais-servicos a { text-decoration: none; }
-.panorama a:hover h3, .demais-servicos a:hover h3, .panorama a:focus-visible h3, .demais-servicos a:focus-visible h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
-.frente-marca { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(24rem,33vw,32rem); padding: clamp(1.5rem,2.45vw,2.8rem); background: #272b1b; color: #fffaf0; }
-.frente-marca > img, .frente-marca::after { position: absolute; inset: 0; width: 100%; height: 100%; }
-.frente-marca > img { z-index: -2; object-fit: cover; }
-.frente-marca::after { content: ''; z-index: -1; background: linear-gradient(0deg, #151a12fa, #192014ce 47%, #19201470 76%, #19201426), linear-gradient(90deg, #151a1266, transparent 78%); }
-.marca-frente { display: block; margin-bottom: .6rem; font-size: 1rem; line-height: 1.35; font-weight: 680; }
-.chamada-campo { flex: 1; min-width: 0; }
-.chamada-campo h3 { max-width: 22ch; font-size: clamp(2.2rem,3.2vw,3.65rem); line-height: 1.02; text-wrap: balance; }
-.chamada-campo p { max-width: 40ch; padding-right: .75rem; margin-top: .8rem; font-size: .96rem; line-height: 1.5; color: #fff9ec; }
-.frente-marca > .icone { width: 1.5rem; height: 1.5rem; }
+.demais-servicos a { text-decoration: none; }
+.demais-servicos a:hover h3, .demais-servicos a:focus-visible h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+.frente-marca { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding-block: clamp(1.35rem, 2.1vw, 2rem) .6rem; border-block: 1px solid var(--linha); }
+.assinatura-frente { width: auto; height: clamp(1.85rem, 2.8vw, 2.55rem); margin-bottom: clamp(1.35rem, 2.1vw, 2rem); }
+.foto-frente { width: 100%; aspect-ratio: 2.75; object-fit: cover; object-position: center 51%; }
+.foto-bagaco { object-position: center 58%; }
+.frente-marca h3 { margin-top: 1.2rem; font-size: clamp(1.9rem, 2.55vw, 2.75rem); line-height: 1.06; text-wrap: balance; }
+.frente-marca p { margin-block: .65rem 1.1rem; max-width: 54ch; color: var(--texto); font-size: 1rem; line-height: 1.55; }
+.acoes-frente { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1rem, 2vw, 2rem); }
+.acoes-frente a { display: inline-flex; align-items: center; gap: .42rem; min-height: 44px; font-size: .92rem; }
+.visitar-frente { color: var(--tinta); font-weight: 740; text-underline-offset: .3em; }
+.visitar-frente .icone { width: .9rem; }
+.visitar-frente::after { position: absolute; content: ""; inset: 0; }
+.visitar-frente:focus-visible { outline: 0; }
+.visitar-frente:focus-visible::after { outline: 3px solid var(--argila); outline-offset: 3px; }
+.consultar-frente { position: relative; color: var(--texto); font-weight: 570; text-decoration-color: #b8aaa0; }
+.acoes-frente a:hover { color: var(--argila); text-decoration-color: currentColor; }
 .texto-frente h3 { font-size: clamp(1.65rem,2.25vw,2.65rem); line-height: 1.08; }
 .texto-frente p { margin-top: .58rem; font-size: .95rem; line-height: 1.53; }
 .demais-servicos { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: clamp(2rem,3.7vw,4rem); }
@@ -74,8 +80,8 @@
   .abertura-atuacao { grid-template-columns: 1fr; gap: .2rem; }
   .download-servicos { justify-self: start; }
   .panorama, .faixa-catalogo { grid-template-columns: 1fr; gap: 1.45rem; }
-  .frente-marca { min-height: clamp(19.75rem,62vw,23rem); padding: 1.35rem; }
-  .chamada-campo p { font-size: .9rem; }
+  .frente-marca + .frente-marca { border-top: 0; padding-top: 0; }
+  .foto-frente { aspect-ratio: 2.4; }
   .texto-frente h3 { font-size: clamp(1.5rem,4.7vw,2rem); }
   .demais-servicos { grid-template-columns: 1fr; gap: 1.45rem; }
   .frente-foto { grid-template-columns: minmax(5rem,.6fr) minmax(0,1.4fr) auto; align-items: center; gap: .85rem; padding-bottom: 1.45rem; border-bottom: 1px solid var(--linha); }
@@ -95,6 +101,7 @@
   .capa .abertura { margin-top: .5rem; }
   .panorama, .demais-servicos { display: block; }
   .frente-marca, .frente-foto { display: block; min-height: 0; padding: .5rem 0; color: black; background: white; break-inside: avoid; }
-  .frente-marca img, .frente-marca::after, .frente-foto img, .panorama .icone, .demais-servicos .icone { display: none; }
+  .foto-frente, .acoes-frente, .frente-foto img, .demais-servicos .icone { display: none; }
+  .assinatura-frente { height: 7mm; margin: 2mm 0; }
   .frente-marca p, .catalogo-inicio, .faixa-catalogo p { color: black; background: white; }
 }
