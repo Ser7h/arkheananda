@@ -103,10 +103,19 @@
     el('condicao-rota').checked=estado.condicoesRotas?.[chaveCenario(c)]===true;
     el('base-tarifa').disabled=!propria;
     el('tarifa').readOnly=!propria;
-    el('tarifa').value=propria ? (estado.tarifas[valor('base-tarifa')] || '') : fonte==='pesquisa'?(c.valor ?? ''):(ref?.tarifaPorTonelada ?? '');
-    const incluso=el('modo-frete').querySelector('[value="incluso"]');
-    incluso.disabled=!propria;
-    if (incluso.disabled && valor('modo-frete')==='incluso') el('modo-frete').value='pendente';
+    el('tarifa').value=propria ? (estado.tarifas[valor('base-tarifa')] || '') : fonte==='pesquisa'?(c.tarifaDerivada?c.valor.toFixed(2):c.valor ?? ''):(ref?.tarifaPorTonelada ?? '');
+    const modo=el('modo-frete');
+    const pacote=fonte==='pesquisa' && c.freteIncluso===true;
+    modo.querySelector('[value="incluso"]').disabled=!propria && !pacote;
+    if (pacote) {
+      if (modo.value!=='incluso') estado.freteAvulsoPesquisa=modo.value;
+      modo.value='incluso';
+    } else if (!propria && modo.value==='incluso') {
+      modo.value=fonte==='pesquisa'?(estado.freteAvulsoPesquisa || 'pesquisa'):'pendente';
+    }
+    modo.disabled=pacote;
+    mostrar('estimar-frete',!pacote);
+    mostrar('abrir-frete',!pacote);
   }
   function aplicarFonte() {
     const padrao={...padraoPreco,'cenario-destino':sugestao.cenario,'pesquisa-perfil':sugestao.perfil,'pesquisa-eixos':sugestao.eixos,
@@ -138,7 +147,7 @@
     const vigente=window.PrecosResiduos.consultar(id)?.origem==='comercial';
     if(fonte==='comercial' && !vigente){fonte='pesquisa';estado.fonte=fonte;}
     mostrar('opcao-comercial',vigente);
-    sugestao=pesquisa.opcoes(id);
+    sugestao=pesquisa.opcoes(id,estado.respostas['torta-etapa']);
     montarPerguntas(); preencher(camposLote,estado.lote);
     document.querySelector('input[name="base"][value="'+fonte+'"]').checked=true;
     aplicarFonte();
@@ -148,7 +157,10 @@
     if (nova===fonte) return;
     registrarDestino();
     estado.fontes[fonte]=capturar(camposPreco);
-    if(!estado.fontes[nova]) estado.fontes[nova]={...estado.fontes[fonte],'base-tarifa':'t','separar-rejeito':false};
+    if(!estado.fontes[nova]) {
+      estado.fontes[nova]={...estado.fontes[fonte],'base-tarifa':'t','separar-rejeito':false};
+      if (fonte==='pesquisa' && pesquisa.destino(item.id).freteIncluso) estado.fontes[nova]['modo-frete']='pendente';
+    }
     fonte=nova; estado.fonte=fonte; aplicarFonte();
     restaurarDestino();
   }
@@ -158,7 +170,7 @@
     return [municipio?cidade:'',valor('uf')].filter(Boolean).join(' / ') || 'a confirmar';
   }
   function lerEntrada(bloqueios) {
-    const base=valor('base-tarifa'), preco=numero('tarifa');
+    const base=valor('base-tarifa'), preco=fonte==='pesquisa'?(pesquisa.destino(item.id).valor ?? null):numero('tarifa');
     const dividir=fonte==='proprio' && base!=='m3' && valor('modo-frete')!=='incluso' && el('separar-rejeito').checked;
     const exigeCarga=['Será necessário levar equipamento','Carregamento manual previsto'].includes(valor('condicao'));
     if(exigeCarga && !valor('cobertura-carga')) bloqueios.push('Definir quem paga pelo carregamento ou mobilização indicado no lote.');
@@ -167,6 +179,7 @@
       baseTarifa:base,tarifaPorTonelada:base==='t'?preco:null,tarifaPorKg:base==='kg'?preco:null,tarifaPorM3:base==='m3'?preco:null,
       origemTarifa:({proprio:'informada',comercial:'comercial',pesquisa:'pesquisa',exemplo:'ilustrativa'})[fonte],
       modoFrete:valor('modo-frete'), formaFreteDireto:valor('forma-direto'),
+      logisticaIncluida:fonte==='pesquisa' && pesquisa.destino(item.id).freteIncluso===true ? true : undefined,
       modoDistancia:valor('modo-distancia'),kmIda:numero('km-ida'),kmVolta:numero('km-volta'),retornoIgual:el('retorno-igual').checked,
       kmPorViagem:numero('km'),tarifaKm:numero('tarifa-km'),modoViagens:valor('modo-viagens'),limiteCapacidade:valor('limite-capacidade'),
       capacidadeT:numero('capacidade-t'),capacidadeM3:numero('capacidade-m3'),viagens:numero('viagens'),
@@ -232,7 +245,9 @@
       linhas.push(['Fração aceita',qtAceita===0 && r.destinoPrincipal===0 ? '0 '+base+' de material aceito. Sem cobrança nesta parcela.' : medida(qtAceita,base)+' × '+cotacao(preco)+'/'+base+' = '+dinheiro(r.destinoPrincipal)],
         ['Destinação do rejeito',r.massaRejeitoT===0 && r.destinoRejeito===0 ? '0 t de rejeito. Sem cobrança nesta parcela.' : medida(r.massaRejeitoT,'t')+' × '+cotacao(e.tarifaRejeitoPorT)+'/t = '+dinheiro(r.destinoRejeito)]);
     } else {
-      const parcela=Number.isFinite(quantPreco)||Number.isFinite(preco)
+      const derivada=fonte==='pesquisa' && pesquisa.destino(item.id).tarifaDerivada;
+      const parcela=derivada && Number.isFinite(quantPreco) ? medida(quantPreco,base)+' à razão de '+derivada+' = '+dinheiro(r.servico)
+        : Number.isFinite(quantPreco)||Number.isFinite(preco)
         ? medida(quantPreco,base)+' × '+cotacao(preco)+'/'+base+' = '+dinheiro(r.servico)
         : 'Informe a quantidade do lote e a tarifa do destino em R$/'+base+'.';
       linhas.push([e.modoFrete==='incluso'?'Destinação e frete juntos':'Destinação',parcela]);
@@ -291,7 +306,8 @@
     const motivo='Esta tabela comercial exige cotação específica para o lote. Para simular, selecione “Minha estimativa ou cotação” e informe uma tarifa.';
     const restricaoTecnica=doc && cenario.documento ? (window.CompatibilidadePesquisa ? window.CompatibilidadePesquisa.verificar(item.id,cenario,respostas) || '' : 'Verificação da compatibilidade da rota indisponível. Consulte o destino ou use sua cotação específica.') : '';
     const condicaoPendente=doc && cenario.condicao && !el('condicao-rota').checked;
-    const restricao=restricaoTecnica || (condicaoPendente?'Para usar esse preço, selecione na etapa de destinação a hipótese de tratamento remunerado para o seu lote.':'');
+    const aceiteExigido=doc && cenario.exigeAceiteIdentificado && (!confirmado || !valor('destino-lote'));
+    const restricao=restricaoTecnica || (aceiteExigido?'Para considerar o recebimento gratuito, identifique o destino e registre o aceite dele.':condicaoPendente?'Para usar esse preço, confira e selecione a condição da rota na etapa de destinação.':'');
     const e=lerEntrada(embargo?[motivo]:restricao?[restricao]:[]);
     const preco=e.baseTarifa==='t'?e.tarifaPorTonelada:e.baseTarifa==='kg'?e.tarifaPorKg:e.tarifaPorM3;
     if(embargo||restricao){e.tarifaPorTonelada=null; e.tarifaPorKg=null; e.tarifaPorM3=null; e.tarifaRejeitoPorT=null;}
@@ -315,15 +331,18 @@
     mostrarCampos(e,r,forma,recorrente);
     const un=sigla(e.baseTarifa);
     texto('rotulo-repeticoes','Quantos lotes iguais por '+periodo+'?');
-    texto('rotulo-tarifa',(e.modoFrete==='incluso'?'Tarifa com transporte':e.separarRejeito?'Tarifa da fração aceita':'Tarifa de destinação')+' (R$/'+un+')');
+    texto('rotulo-tarifa',(e.modoFrete==='incluso'?'Tarifa com transporte':e.separarRejeito?'Tarifa da fração aceita':'Tarifa de destinação')+' (R$/'+un+')'+(doc && cenario.tarifaDerivada?' · equivalente aproximado':''));
     const fraseBase=propria ? 'Informe a tarifa que deseja simular e a unidade de cobrança. Você pode usar um preço preliminar enquanto aguarda a cotação. Use zero somente se a isenção estiver confirmada.' : doc?'Escolha o registro que melhor representa o destino desejado. Os preços mantêm a data, a localidade e a unidade dos documentos.':(ref?.descricao || 'Tarifa a consultar.')+(ref?.validade?' Vigência até '+ref.validade.split('-').reverse().join('/')+'.':'');
     texto('base-info',fraseBase+(embargo?' '+motivo:''));
     if(doc){
+      mostrar('referencia-atual',Number.isInteger(window.REFERENCIAS_DESTINO.materiais[item.id]?.cenarioPreferido) && valor('cenario-destino')!==sugestao.cenario);
       texto('referencia-destino-nota',unico([restricao,cenario.classe,cenario.nota,cenario.limite]).join(' · '));
       pesquisa.citacao(el('referencia-destino-fonte'),cenario.documento);
       mostrar('bloco-condicao-rota',Boolean(cenario.condicao));
       texto('texto-condicao-rota',cenario.condicao || '');
       mostrar('bloco-fonte-tecnica',Boolean(cenario.documentoTecnico));
+      texto('nota-tecnica-rota',cenario.notaTecnica || '');
+      mostrar('nota-tecnica-rota',Boolean(cenario.notaTecnica));
       pesquisa.citacao(el('referencia-tecnica-fonte'),cenario.documentoTecnico);
     }
     if(comFretePesquisa){
@@ -352,13 +371,16 @@
     const avisoBase=doc?(cenario.documento?'O preço do destino vem do documento selecionado. A compatibilidade da rota com este lote precisa ser confirmada.':cenario.nota):
       didatico?'A tarifa de destinação é fictícia e serve para testar a conta.':tarifaPreliminar?'A tarifa de destinação informada é preliminar. Confirme o preço com a unidade receptora.':propria?'Projeção com os valores informados.':fraseBase;
     let aviso=restricao || (embargo?motivo:(valorLote===null && propria?'Informe quantidade e tarifa para calcular a destinação.':avisoBase));
+    if (doc && !restricao && cenario.evidencia==='operacional') aviso='A parcela de destino estima o custo das operações descritas na rota. Confirme com o prestador os demais serviços e a margem.';
+    if (doc && !restricao && cenario.freteIncluso) aviso='O preço local reúne retirada e descarte. O documento não discrimina as duas parcelas nem identifica o destino final.';
     const hipoteseFrete=freteDiscriminado && el('frete-discriminado').checked;
     if(hipoteseFrete) aviso+=' A conta supõe que o transporte está fora do preço documental. Confirme a cobertura na proposta.';
     if(referenciaExterna) aviso+=' A proposta da ArkheAnanda depende do escopo contratado.';
     if(!confirmado) aviso+=' O aceite do destino está pendente.';
     texto('qualifica',aviso);
     mostrar('rota-rapida',doc && Boolean(cenario.documento));
-    if(doc && cenario.documento) texto('rota-rapida',[restricao?'Referência fora do cálculo':'',cenario.rotulo,cotacao(cenario.valor)+'/'+sigla(cenario.unidade),cenario.classe,cenario.documento.local,cenario.documento.data].filter(Boolean).join(' · '));
+    const precoPesquisa=doc && (cenario.tarifaDerivada || cotacao(cenario.valor)+'/'+sigla(cenario.unidade));
+    if(doc && cenario.documento) texto('rota-rapida',[restricao?'Referência fora do cálculo':'',cenario.rotulo,precoPesquisa,cenario.classe,cenario.documento.local,cenario.documento.data].filter(Boolean).join(' · '));
     const principalPorVolume=e.baseTarifa==='m3';
     const quantidadeBase=principalPorVolume?r.volumeM3:r.massaT;
     const porUnidade=r.completo?(principalPorVolume?r.porM3:r.porTonelada):Number.isFinite(r.subtotal)&&quantidadeBase>0?r.subtotal/quantidadeBase:null;
@@ -407,17 +429,17 @@
     if(Number.isFinite(e.densidadeKgM3) && e.densidadeKgM3>0) ficha.push(['Densidade informada',medida(e.densidadeKgM3,'kg/m³')]);
     ficha.push(['Frequência',repeticao],['Destino a avaliar',item.destinacao?.avaliar || item.observacao],['Condição de recebimento',item.destinacao?.confirmar || 'Confirmar com o receptor.'],
       ['Situação do destino',escolhido('status-destino')],['Unidade ou município de destino',valor('destino-lote') || 'A identificar'],['O que pode alterar o preço',item.destinacao?.custo || item.observacao],
-      ['Origem da tarifa',origemPreco],['Tarifa de destinação',cotacao(preco)+'/'+un],['Cobrança do frete',escopo]);
+      ['Origem da tarifa',origemPreco],['Tarifa de destinação',doc?precoPesquisa:cotacao(preco)+'/'+un],['Cobrança do frete',escopo]);
     if(r.freteDireto) ficha.push(['Forma do frete direto',escolhido('forma-direto')]);
     if(fonte==='comercial') ficha.push(['Validade da referência',ref.validade.split('-').reverse().join('/')]);
     if(doc && cenario.documento) ficha.push(['Cenário de destinação',cenario.rotulo+' · '+cenario.classe]);
-    if(doc && cenario.condicao) ficha.push(['Tratamento remunerado por analogia',(condicaoPendente?'Hipótese pendente. ':'Hipótese selecionada para simulação. ')+cenario.condicao]);
+    if(doc && cenario.condicao) ficha.push(['Condição da rota simulada',(condicaoPendente?'Hipótese pendente. ':'Hipótese selecionada para simulação. ')+cenario.condicao]);
     if(freteDiscriminado) ficha.push(['Cobertura do frete na fonte',hipoteseFrete?'Hipótese de simulação: o preço documental cobre somente a destinação. Confirmar com o destino.':'O documento não discrimina o frete.']);
     if(restricao) ficha.push(['Aplicabilidade do preço ao lote',restricao]);
     if(e.incluirAssessoria) ficha.push(['Assessoria técnica',window.AssessoriaReferencia.descricao(e,r)]);
     const fontes=[];
-    if(doc) fontes.push({titulo:cenario.rotulo || 'Destino sem referência de preço',texto:unico([cenario.classe,Number.isFinite(cenario.valor)?cotacao(cenario.valor)+'/'+sigla(cenario.unidade):'',cenario.nota,cenario.limite]).join(' · '),fonte:cenario.documento});
-    if(doc && cenario.documentoTecnico) fontes.push({titulo:'Evidência técnica da rota',texto:'Esta fonte fundamenta a aplicação técnica. O valor monetário vem do documento de preço indicado separadamente.',fonte:cenario.documentoTecnico});
+    if(doc) fontes.push({titulo:cenario.rotulo || 'Destino sem referência de preço',texto:unico([cenario.classe,Number.isFinite(cenario.valor)?precoPesquisa:'',cenario.nota,cenario.limite]).join(' · '),fonte:cenario.documento});
+    if(doc && cenario.documentoTecnico) fontes.push({titulo:'Fonte complementar da rota',texto:cenario.notaTecnica || 'Evidência técnica sobre a aplicação desta rota ao material.',fonte:cenario.documentoTecnico});
     if(doc && cenario.fonteIndice) fontes.push({titulo:'Atualização monetária do cenário',fonte:cenario.fonteIndice});
     if(comFretePesquisa) fontes.push({titulo:'Transporte rodoviário · piso por viagem',texto:e.referenciaFrete.nota,fonte:e.referenciaFrete.fonte});
     if(e.incluirAssessoria && window.AssessoriaReferencia.fonte) fontes.push({titulo:'Referência de assessoria técnica',fonte:window.AssessoriaReferencia.fonte});
@@ -468,6 +490,13 @@
   function reagir(evento) {
     const campo=evento.target;
     if(campo.id==='residuo') montarMaterial(campo.value);
+    if(campo.id==='q-torta-etapa') {
+      sugestao.cenario=String(pesquisa.sugerir(item.id,campo.value));
+      if(fonte==='pesquisa' && pesquisa.destino(item.id).etapaTorta) {
+        el('cenario-destino').value=sugestao.cenario;
+        atualizarTarifa();restaurarDestino();
+      }
+    }
     if(campo.name==='base') mudarFonte(campo.value);
     if(fonte==='pesquisa' && (campo.id==='cenario-destino'||campo.id==='unidade')) atualizarTarifa();
     if(campo.id==='cenario-destino' && fonte==='pesquisa') restaurarDestino();
@@ -494,6 +523,10 @@
     mudarFonte('pesquisa');renderizar();guardarSessao();
     (el('bloco-condicao-rota').hidden ? el('cenario-destino') : el('condicao-rota')).focus();
     el('bloco-pesquisa-destino').scrollIntoView({block:'center'});
+  });
+  el('referencia-atual').addEventListener('click',()=>{
+    el('cenario-destino').value=sugestao.cenario;
+    atualizarTarifa();restaurarDestino();renderizar();guardarSessao();el('cenario-destino').focus();
   });
   el('estimar-frete').addEventListener('click',()=>{
     el('etapa-frete').open=true;el('modo-frete').value='pesquisa';renderizar();guardarSessao();el('pesquisa-km').focus();

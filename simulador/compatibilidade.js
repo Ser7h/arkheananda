@@ -6,6 +6,28 @@
     if (!cenario || !Number.isFinite(cenario.valor)) return '';
     const rota = cenario.rotulo.toLocaleLowerCase('pt-BR');
     const dado = id => respostas[id] || '';
+    if (cenario.etapaTorta==='pronta' && dado('torta-etapa')==='Torta bruta na saída da usina')
+      return 'O custo desta operação usa a massa de composto pronto. Para a massa de torta bruta, selecione a referência de compostagem na entrada do pátio.';
+    if (cenario.etapaTorta==='bruta' && dado('torta-etapa')==='Composto de torta pronto para aplicação')
+      return 'O cenário de recebimento e compostagem corresponde à torta bruta. Para composto pronto, selecione a operação de aplicação no canavial.';
+    if (cenario.freteIncluso && material==='carocos-frutas' && dado('caroco-fruta')!=='Açaí')
+      return 'O valor da retirada em Belém foi relatado para caroços de açaí. Identifique essa fruta na ficha ou escolha a referência para outros caroços.';
+    if (cenario.revisaoAgro) {
+      if (material==='graos-descarte' && (dado('graos-mistura')==='Há mistura conhecida' || dado('graos-motivo')==='Mofo ou odor alterado' || ['Há registro com produto e data','Houve aplicação, mas falta o registro completo'].includes(dado('graos-armazenagem'))))
+        return 'A condição declarada pede avaliação de contaminação. A referência de recebimento de restos de alimentos não cobre esse lote.';
+      if (material==='cascas-bagaco-citricos' && ['Junto com água de lavagem','Junto com outros resíduos da fábrica'].includes(dado('citrico-contato')))
+        return 'O material declarado está misturado. Separe a fração de fruta ou consulte o preço para a corrente completa antes de usar esta referência.';
+      if (material==='sabugos-milho' && ['Terra ou materiais de varrição','Outra mistura'].includes(dado('sabugo-mistura')))
+        return 'A referência de vegetais limpos exige separar a terra, o material de varrição ou outra mistura antes de estimar a parcela de destinação.';
+      if (material==='casca-palha-cafe' && /manual|distribui|aplicação/.test(rota) && !/compost/.test(rota) && (['Descascamento do fruto fresco','As duas frações são reunidas'].includes(dado('cafe-casca-etapa')) || dado('cafe-casca-condicao')==='Úmido ou com polpa aderida'))
+        return 'A aplicação de palha de café seco tem produtividade própria. Escolha outra rota para casca fresca, polpa úmida ou mistura das duas frações.';
+      if (material==='serragem-maravalha' && /prens|briquet/.test(rota) && dado('madeira-fracao')==='Mistura recolhida na aspiração ou varrição')
+        return 'A prensa do cenário recebe madeira limpa e classificada. Para a mistura de aspiração ou varrição, identifique a composição e o custo de preparo antes de aplicar a referência.';
+      if (material==='torta-filtro-cana' && ['É misturada com cinzas','Recebe outra mistura'].includes(dado('torta-mistura')))
+        return 'A referência foi selecionada para torta de filtro separada. A composição e o custo de operação da mistura precisam ser avaliados pelo receptor.';
+      if (material==='bagaco-cana' && ['É consumida na caldeira','Já é vendida ou comprometida com terceiros'].includes(dado('cana-bagaco-uso')))
+        return 'A quantidade informada já tem destinação. Simule apenas o excedente disponível depois de atender à caldeira e aos contratos.';
+    }
     switch (material) {
       case 'vinhaca': {
         const forma = dado('vinhaca-concentracao');

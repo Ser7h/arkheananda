@@ -26,11 +26,25 @@
     return material(id).cenarios.filter(c=>Number.isFinite(c.valor) && c.valor>=0 &&
       ['t','kg','m3'].includes(c.unidade) && window.REFERENCIAS_DESTINO?.fontes?.[c.fonte]);
   }
-  const nivel = c => c.evidencia==='direta' ? 'Referência direta' : 'Comparação por analogia';
-  function opcoes(id) {
+  const nivel = c => ({direta:'Referência direta', operacional:'Estimativa de custo operacional', integrada:'Coleta e destinação em preço único'})[c.evidencia] || 'Comparação por analogia';
+  function sugerir(id, etapaTorta) {
+    const cen=cenarios(id);
+    if (id==='torta-filtro-cana' && etapaTorta==='Composto de torta pronto para aplicação') {
+      const pronta=cen.findIndex(c=>c.etapaTorta==='pronta');
+      if (pronta>=0) return pronta;
+    }
+    return material(id).cenarioPreferido ?? 0;
+  }
+  function opcoes(id, etapaTorta) {
     const cen=cenarios(id);
     const destino=el('cenario-destino');
-    destino.replaceChildren(...cen.map((c,i)=>new Option(c.rotulo+' · '+real.format(c.valor)+'/'+unidade(c.unidade),String(i))));
+    const preferido=sugerir(id,etapaTorta);
+    const ordem=cen.map((_,i)=>i);
+    if (Number.isInteger(preferido) && cen[preferido]) {
+      ordem.splice(preferido,1);
+      ordem.unshift(preferido);
+    }
+    destino.replaceChildren(...ordem.map(i=>new Option(cen[i].rotulo+' · '+(cen[i].tarifaDerivada || real.format(cen[i].valor)+'/'+unidade(cen[i].unidade)),String(i))));
     if (!cen.length) destino.add(new Option('Sem preço documental para esta rota',''));
     destino.disabled=!cen.length;
     const frete=window.ReferenciaFrete;
@@ -47,7 +61,7 @@
     }
     el('pesquisa-perfil').replaceChildren(new Option('Escolha o perfil de carga',''),...perfis.map(p=>new Option(p.label,p.id)));
     el('pesquisa-eixos').replaceChildren(new Option('Informe os eixos',''),...(frete?.eixos || []).map(v=>new Option(v+' eixos',String(v))));
-    return {cenario:cen.length?'0':'',perfil:perfis[0]?.id || '',eixos:(frete?.eixos || []).includes(3)?'3':''};
+    return {cenario:cen.length?String(ordem[0]):'',perfil:perfis[0]?.id || '',eixos:(frete?.eixos || []).includes(3)?'3':''};
   }
   function destino(id) {
     const valor=el('cenario-destino').value;
@@ -104,5 +118,5 @@
     el('atalho-fontes').hidden=!lista.length;
     return copia;
   }
-  window.InterfacePesquisa=Object.freeze({opcoes,destino,frete,citacao,referencias});
+  window.InterfacePesquisa=Object.freeze({opcoes,sugerir,destino,frete,citacao,referencias});
 })();

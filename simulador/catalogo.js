@@ -645,6 +645,13 @@ window.CATALOGO_RESIDUOS = [
     unidades: ["t", "kg", "m3"],
     perguntas: [
       {
+        id: "torta-etapa",
+        label: "Qual material foi pesado para este lote?",
+        opcoes: ["Torta bruta na saída da usina", "Composto de torta pronto para aplicação", "Ainda não sei"],
+        impacto: "A compostagem usa a massa que o pátio recebe. A distribuição no canavial usa a massa do composto pronto.",
+        requerConsulta: []
+      },
+      {
         id: "torta-mistura",
         label: "A torta sai separada de outros resíduos da usina?",
         opcoes: ["Sim, separada", "É misturada com cinzas", "Recebe outra mistura", "Ainda não sei"],

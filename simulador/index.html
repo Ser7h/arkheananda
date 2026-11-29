@@ -8,18 +8,22 @@
   <title>Simulador de destinação de resíduos | ArkheAnanda</title>
   <link rel="icon" href="../assets/simbolo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="simulador.css">
-  <script src="catalogo.js" defer></script>
+  <script src="catalogo.js?v=5" defer></script>
   <script src="tarifas-comerciais.js" defer></script>
   <script src="precos.js" defer></script>
   <script src="referencias-destino.js" defer></script>
   <script src="atualizacao-ipca.js" defer></script>
+  <script src="revisao-agroindustrial.js?v=5" defer></script>
+  <script src="precos-graos.js?v=5" defer></script>
+  <script src="precos-frutas.js?v=5" defer></script>
+  <script src="precos-cana-madeira.js?v=5" defer></script>
   <script src="referencias-frete.js" defer></script>
-  <script src="compatibilidade.js" defer></script>
+  <script src="compatibilidade.js?v=5" defer></script>
   <script src="assessoria.js" defer></script>
   <script src="caso-sementes.js" defer></script>
   <script src="calculo.js" defer></script>
-  <script src="interface-pesquisa.js" defer></script>
-  <script src="interface.js?v=4" defer></script>
+  <script src="interface-pesquisa.js?v=5" defer></script>
+  <script src="interface.js?v=5" defer></script>
 </head>
 <body>
   <a class="pular" href="#configuracao">Pular para o simulador</a>
@@ -74,11 +78,12 @@
           <p class="explicacao" id="base-info"></p>
           <div class="pesquisa-cenario" id="bloco-pesquisa-destino" hidden>
             <label for="cenario-destino">Rota ou preço documental para comparar<select id="cenario-destino"></select></label>
+            <button type="button" id="referencia-atual" class="link-texto" hidden>Usar a referência sugerida para este resíduo</button>
             <label id="bloco-condicao-rota" for="condicao-rota" class="linha-check" hidden><input type="checkbox" id="condicao-rota"><span id="texto-condicao-rota"></span></label>
             <p id="referencia-destino-nota"></p><div class="citacao" id="referencia-destino-fonte"></div>
-            <div id="bloco-fonte-tecnica" hidden><strong class="rotulo-citacao">Evidência técnica da rota</strong><div class="citacao" id="referencia-tecnica-fonte"></div></div>
+            <div id="bloco-fonte-tecnica" hidden><strong class="rotulo-citacao">Fonte complementar da rota</strong><p id="nota-tecnica-rota"></p><div class="citacao" id="referencia-tecnica-fonte"></div></div>
             <label id="bloco-frete-discriminado" for="frete-discriminado" class="linha-check" hidden><input type="checkbox" id="frete-discriminado">Simular supondo que a referência cobre apenas a destinação na entrada da unidade.</label>
-            <a href="referencias-de-precos.pdf" target="_blank" rel="noopener">Consultar referências dos 20 resíduos (PDF)</a>
+            <a href="referencias-de-precos.pdf?v=5" target="_blank" rel="noopener">Consultar referências dos 20 resíduos (PDF)</a>
             <p id="outra-rota-biogas" hidden><a href="biodigestao.html" target="_blank" rel="noopener">Comparar com o preço mensal de biodigestão da Sanepar (PR)</a></p>
           </div>
           <div class="campos">
