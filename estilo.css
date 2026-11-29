@@ -158,6 +158,7 @@ details li::marker { color: var(--argila); }
 }
 @media (max-width: 720px) {
   html { scroll-padding-top: 5rem; }
+  html:not(.menu-ativo) .cabecalho { position: static; }
   .barra { min-height: 4rem; flex-wrap: wrap; padding-block: .38rem; gap: .2rem 1rem; }
   .marca img { width: 10.9rem; }
   .navegacao { width: 100%; flex-wrap: wrap; gap: .3rem 1.1rem; padding-bottom: .45rem; }
