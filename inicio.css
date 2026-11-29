@@ -17,7 +17,7 @@
 .frente-campo { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(22.5rem,30vw,31rem); padding: clamp(1.5rem,2.45vw,2.8rem); background: #272b1b; color: #fffaf0; }
 .frente-campo > img, .frente-campo::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .frente-campo > img { z-index: -2; object-fit: cover; }
-.frente-campo::after { content: ''; z-index: -1; background: linear-gradient(0deg,#192014ed, #1920144d 67%,transparent); }
+.frente-campo::after { content: ''; z-index: -1; background: linear-gradient(0deg, #192014f0, #192014a8 65%, #19201426); }
 .chamada-campo { flex: 1; min-width: 0; }
 .chamada-campo h3 { font-size: clamp(2.28rem,3.5vw,4.1rem); line-height: .99; }
 .chamada-campo p { max-width: 40ch; padding-right: .75rem; margin-top: .8rem; font-size: .96rem; line-height: 1.5; color: #fff9ec; }

@@ -3,6 +3,8 @@
 .cabeca-catalogo h1 { font-size: clamp(3.1rem, 6.8vw, 7rem); line-height: 1; margin: .23em 0; }
 .lead-catalogo { max-width: 43ch; font-size: clamp(1.08rem, 1.7vw, 1.48rem); color: var(--texto); }
 .destino-marca { display: block; margin-top: .15em; font: 560 .8em/1.35 var(--sans); }
+.resumo-frente { display: block; margin-top: .45em; font-size: .94em; line-height: 1.45; font-weight: 450; }
+.entrada > p + p { margin-top: .55em; }
 .capa-caderno { width: min(100%, 34vw, 26.25rem); justify-self: end; mix-blend-mode: multiply; }
 .sumario { color: var(--palha); background: var(--tinta); }
 .sumario-grade, .folio-grade { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); column-gap: clamp(2rem, 8vw, 9rem); }
