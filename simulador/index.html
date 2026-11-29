@@ -17,13 +17,17 @@
   <script src="precos-graos.js?v=5" defer></script>
   <script src="precos-frutas.js?v=5" defer></script>
   <script src="precos-cana-madeira.js?v=5" defer></script>
+  <script src="destinadores.js?v=6" defer></script>
+  <script src="pesquisa-graos-r06.js" defer></script>
+  <script src="pesquisa-frutas-r06.js" defer></script>
+  <script src="pesquisa-cana-r06.js" defer></script>
   <script src="referencias-frete.js" defer></script>
   <script src="compatibilidade.js?v=5" defer></script>
   <script src="assessoria.js" defer></script>
   <script src="caso-sementes.js" defer></script>
   <script src="calculo.js" defer></script>
   <script src="interface-pesquisa.js?v=5" defer></script>
-  <script src="interface.js?v=5" defer></script>
+  <script src="interface.js?v=6" defer></script>
 </head>
 <body>
   <a class="pular" href="#configuracao">Pular para o simulador</a>
@@ -82,8 +86,22 @@
             <label id="bloco-condicao-rota" for="condicao-rota" class="linha-check" hidden><input type="checkbox" id="condicao-rota"><span id="texto-condicao-rota"></span></label>
             <p id="referencia-destino-nota"></p><div class="citacao" id="referencia-destino-fonte"></div>
             <div id="bloco-fonte-tecnica" hidden><strong class="rotulo-citacao">Fonte complementar da rota</strong><p id="nota-tecnica-rota"></p><div class="citacao" id="referencia-tecnica-fonte"></div></div>
+            <div id="pesquisa-operadores" hidden>
+              <p id="conclusao-destinadores"></p>
+              <details id="estudo-destinadores" class="comparaveis-frete">
+                <summary>Conferir preços e condições dos destinadores</summary>
+                <div id="fontes-destinadores"></div>
+                <div id="comparar-coleta-acai" hidden>
+                  <h4>Quanto custaria a retirada dos caroços de açaí?</h4>
+                  <p id="coleta-macapa"></p>
+                  <label for="bags-acai">Quantos bags de ráfia há no lote de açaí?<input id="bags-acai" type="number" min="1" step="1" inputmode="numeric"></label>
+                  <p id="coleta-belem-bags" aria-live="polite"></p>
+                  <small>As duas contas comparam a retirada local. A cobrança da unidade receptora permanece por consultar. O total do simulador usa a rota e o frete escolhidos para o lote.</small>
+                </div>
+              </details>
+            </div>
             <label id="bloco-frete-discriminado" for="frete-discriminado" class="linha-check" hidden><input type="checkbox" id="frete-discriminado">Simular supondo que a referência cobre apenas a destinação na entrada da unidade.</label>
-            <a href="referencias-de-precos.pdf?v=5" target="_blank" rel="noopener">Consultar referências dos 20 resíduos (PDF)</a>
+            <a href="referencias-de-precos.pdf?v=6" target="_blank" rel="noopener">Consultar referências dos 20 resíduos (PDF)</a>
             <p id="outra-rota-biogas" hidden><a href="biodigestao.html" target="_blank" rel="noopener">Comparar com o preço mensal de biodigestão da Sanepar (PR)</a></p>
           </div>
           <div class="campos">

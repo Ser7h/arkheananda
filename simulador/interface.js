@@ -13,7 +13,7 @@
   const unidades = { t:'Toneladas (t)', kg:'Quilogramas (kg)', m3:'Metros cúbicos (m³)', L:'Litros (L)' };
   const sigla = u => u === 'm3' ? 'm³' : u;
   const periodoNome = {lote:'lote único',semanal:'semana',mensal:'mês',anual:'ano'};
-  const camposLote = ['quantidade','unidade','densidade','dado-tecnico','observacao','municipio','uf','origens','condicao','frequencia','repeticoes','status-destino','destino-lote'];
+  const camposLote = ['quantidade','unidade','densidade','dado-tecnico','observacao','municipio','uf','origens','condicao','frequencia','repeticoes','status-destino','destino-lote','bags-acai'];
   const camposPreco = ['base-tarifa','cenario-destino','modo-frete','forma-direto','frete','frete-viagem','modo-distancia','retorno-igual','km','km-ida','km-volta','tarifa-km','modo-viagens','limite-capacidade','capacidade-t','capacidade-m3','viagens','separar-rejeito','percentual-rejeito','tarifa-rejeito','cobertura-carga','valor-carga','incluir-adicionais','adicionais','escopo-adicionais','pesquisa-perfil','pesquisa-eixos','pesquisa-km','pesquisa-retorno','pesquisa-km-volta','pesquisa-origens','incluir-assessoria','horas-assessoria'].filter(id=>el(id));
   const pesquisa = window.InterfacePesquisa;
   const estados = new Map();
@@ -371,6 +371,7 @@
     const avisoBase=doc?(cenario.documento?'O preço do destino vem do documento selecionado. A compatibilidade da rota com este lote precisa ser confirmada.':cenario.nota):
       didatico?'A tarifa de destinação é fictícia e serve para testar a conta.':tarifaPreliminar?'A tarifa de destinação informada é preliminar. Confirme o preço com a unidade receptora.':propria?'Projeção com os valores informados.':fraseBase;
     let aviso=restricao || (embargo?motivo:(valorLote===null && propria?'Informe quantidade e tarifa para calcular a destinação.':avisoBase));
+    if (doc && !restricao && !embargo && cenario.evidencia==='analogia' && window.FichasDestinadores[item.id]) aviso='A destinação foi estimada por comparação com outra operação. A tarifa que a unidade cobrará por este resíduo depende de cotação.';
     if (doc && !restricao && cenario.evidencia==='operacional') aviso='A parcela de destino estima o custo das operações descritas na rota. Confirme com o prestador os demais serviços e a margem.';
     if (doc && !restricao && cenario.freteIncluso) aviso='O preço local reúne retirada e descarte. O documento não discrimina as duas parcelas nem identifica o destino final.';
     const hipoteseFrete=freteDiscriminado && el('frete-discriminado').checked;
@@ -438,6 +439,8 @@
     if(restricao) ficha.push(['Aplicabilidade do preço ao lote',restricao]);
     if(e.incluirAssessoria) ficha.push(['Assessoria técnica',window.AssessoriaReferencia.descricao(e,r)]);
     const fontes=[];
+    const estudo=window.Destinadores?.atualizar(item.id, r.massaT, respostas, doc);
+    if (estudo) fontes.push({titulo:'Pesquisa de preços de destinadores para este resíduo',texto:estudo.conclusao},...estudo.fontes.map(f=>({titulo:f.titulo,fonte:{titulo:'Consultar o documento',url:f.url,escopo:f.texto}})));
     if(doc) fontes.push({titulo:cenario.rotulo || 'Destino sem referência de preço',texto:unico([cenario.classe,Number.isFinite(cenario.valor)?precoPesquisa:'',cenario.nota,cenario.limite]).join(' · '),fonte:cenario.documento});
     if(doc && cenario.documentoTecnico) fontes.push({titulo:'Fonte complementar da rota',texto:cenario.notaTecnica || 'Evidência técnica sobre a aplicação desta rota ao material.',fonte:cenario.documentoTecnico});
     if(doc && cenario.fonteIndice) fontes.push({titulo:'Atualização monetária do cenário',fonte:cenario.fonteIndice});
