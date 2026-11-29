@@ -20,6 +20,14 @@
       el('fontes-destinadores').replaceChildren(...fontes);
       ultimoId = id;
     }
+    const santos = el('comparar-entrega-santos');
+    santos.hidden = !ficha.entregaResidencialSantos;
+    if (ficha.entregaResidencialSantos) {
+      const kg = massaT * 1000;
+      santos.textContent = Number.isFinite(kg) && kg > 0 && kg <= 50
+        ? 'Para uma entrega avulsa residencial em Santos (SP), se o total mensal for de até 50 kg, '+kg.toLocaleString('pt-BR')+' kg × R$ 4,00/kg = '+dinheiro(kg*4)+' na entrega. Empresas consultam o operador. A coleta é cobrada à parte.'
+        : 'Santos (SP) divulga a contribuição por kg para entregas residenciais avulsas. Para empresas ou volumes mensais acima de 50 kg, o operador calcula o preço individualmente.';
+    }
     const acai = id === 'carocos-frutas' && respostas['caroco-fruta'] === 'Açaí';
     el('comparar-coleta-acai').hidden = !acai;
     if (acai) {

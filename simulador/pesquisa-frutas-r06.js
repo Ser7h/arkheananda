@@ -6,6 +6,11 @@
     url: 'https://www.teraambiental.com.br/blog-da-tera-ambiental/os-parametros-de-avaliacao-para-o-recebimento-e-tratamento-de-residuos-na-compostagem',
     texto: 'A operadora de Jundiaí (SP) especifica que pode tratar bagaços e cascas de frutas do processamento de alimentos. Avalia composição, volume e umidade antes do recebimento. A página não publica o valor por tonelada.'
   };
+  const santos = {
+    titulo: 'Composta & Cultiva · entrega avulsa para compostagem em Santos (SP)',
+    url: 'https://compostaecultiva.com.br/',
+    texto: 'O operador solicita R$ 4,00/kg na entrega avulsa residencial de orgânicos para compostagem. O material aceito inclui cascas, sementes, caroços e bagaços de frutas. A coleta domiciliar tem cobrança separada. Empresas recebem orçamento próprio e volumes mensais acima de 50 kg têm avaliação individual.'
+  };
   const ciclo = {
     titulo: 'Ciclo Limpo · materiais aceitos e plano para empresas',
     url: 'https://ciclolimpo.com/',
@@ -15,7 +20,8 @@
   Object.assign(window.FichasDestinadores, {
     'cascas-bagaco-citricos': {
       conclusao: 'Há operadores que compostam resíduos cítricos no Brasil. As fontes consultadas não discriminam o preço de recebimento de um lote industrial de 10 t de bagaço ou casca. A comparação de Campinas continua disponível para estimar o lote até a cotação do pátio.',
-      fontes: [tera, {
+      entregaResidencialSantos: true,
+      fontes: [santos, tera, {
         titulo: 'Ecocitrus · resíduos de laranja, bergamota e limão em Montenegro (RS)',
         url: 'https://ecocitrus.com.br/usina/',
         texto: 'A cooperativa informa que encaminha à sua usina os resíduos da própria fábrica de sucos e óleos essenciais. O retorno do composto aos cooperados e o custo para receber material de terceiros são operações distintas. A página não fixa tarifa para entregas externas.'
@@ -27,7 +33,8 @@
     },
     'bagaco-uva': {
       conclusao: 'Há registros de doação de bagaço a destinatários brasileiros para compostagem. A documentação consultada não discrimina o preço cobrado por um pátio para receber 10 t de uma vinícola sem acordo prévio.',
-      fontes: [{
+      entregaResidencialSantos: true,
+      fontes: [santos, {
         titulo: 'EPAMIG · recolhimento de bagaço de uva pela Conatus Ambiental',
         url: 'https://epamig.wordpress.com/2022/11/18/epamig-recebe-certificado-por-destinacao-correta-do-bagaco-da-uva/',
         texto: 'Em novembro de 2022, a vinícola da EPAMIG em Caldas (MG) registrou doações de duas safras. A Conatus fornecia os contêineres, retirava o bagaço branco ou tinto, fermentado ou não, e realizava o tratamento. O relato não discrimina cobrança de tratamento ou de transporte.'
@@ -39,7 +46,8 @@
     },
     'carocos-frutas': {
       conclusao: 'Para açaí, há cobranças pela retirada em Belém e Macapá e um contrato municipal por equipe/mês em Canaã dos Carajás. Para estimar 10 t de caroços segregados de outra fruta, informe a espécie e as condições de trituração e transporte.',
-      fontes: [{
+      entregaResidencialSantos: true,
+      fontes: [santos, {
         titulo: 'Canaã dos Carajás (PA) · contrato 20250671, item 255556',
         url: 'https://arquivos.portaldecompraspublicas.com.br/v1/download/e366e388b225143e3f3e40497562d37a70f75725d5649678b4f78c52d7bfe35a#page=1',
         texto: 'A Prefeitura contratou a Transcidade por R$ 39.794,26 por equipe/mês para o serviço de caroços de açaí. Os 12 meses somam R$ 477.531,12, com vigência contratual de julho de 2025 a julho de 2026. O serviço incluía coleta, transporte, transbordo e destinação final. A quantidade contratada está em meses de serviço e não permite calcular o preço de um lote de 10 t.'
