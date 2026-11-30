@@ -8,6 +8,40 @@
   <title>Simulador de destinação de resíduos | ArkheAnanda</title>
   <link rel="icon" href="../assets/simbolo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="simulador.css">
+  <script>
+    (() => {
+      const raiz = document.documentElement;
+      const pasta = new URL('./', location.href).href;
+      function registrarFalha(evento) {
+        if (evento.target instanceof HTMLScriptElement || evento.filename?.startsWith(pasta)) {
+          raiz.dataset.falhaDeScript = '1';
+        }
+      }
+      window.addEventListener('error', registrarFalha, true);
+      document.addEventListener('DOMContentLoaded', () => {
+        window.removeEventListener('error', registrarFalha, true);
+        const pagina = new URL(location.href);
+        const tentativa = '_tentar';
+        const simulador = document.getElementById('simulador');
+        if (!raiz.dataset.falhaDeScript && !simulador.hidden) {
+          if (pagina.searchParams.has(tentativa)) {
+            pagina.searchParams.delete(tentativa);
+            history.replaceState(history.state, '', pagina);
+          }
+          return;
+        }
+        simulador.hidden = true;
+        document.getElementById('resumo').hidden = true;
+        if (!pagina.searchParams.has(tentativa)) {
+          pagina.searchParams.set(tentativa, '1');
+          location.replace(pagina.href);
+          return;
+        }
+        document.getElementById('falha').hidden = false;
+        document.getElementById('tentar-novamente').addEventListener('click', () => location.reload());
+      }, {once: true});
+    })();
+  </script>
   <script src="catalogo.js?v=5" defer></script>
   <script src="tarifas-comerciais.js" defer></script>
   <script src="precos.js" defer></script>
@@ -27,7 +61,7 @@
   <script src="caso-sementes.js" defer></script>
   <script src="calculo.js" defer></script>
   <script src="interface-pesquisa.js?v=5" defer></script>
-  <script src="interface.js?v=6" defer></script>
+  <script src="interface.js?v=6.2" defer></script>
 </head>
 <body>
   <a class="pular" href="#configuracao">Pular para o simulador</a>
@@ -42,7 +76,7 @@
       <p>Informe o material e a quantidade. Use um preço de referência ou sua estimativa de destinação e acrescente o frete pela distância ou pelo valor previsto para o lote.</p>
     </div><figure><img src="../assets/bagaco-usina-brasil-820.webp" srcset="../assets/bagaco-usina-brasil-820.webp 820w, ../assets/bagaco-usina-brasil-1536.webp 1536w" sizes="(max-width: 660px) 100vw, 40vw" width="820" height="560" alt="Bagaço de cana descarregado em uma usina."></figure></section>
     <noscript><p class="largura aviso">Ative o JavaScript para calcular ou <a href="../index.html?assunto=residuos#contato">consulte o atendimento sobre o lote</a>.</p></noscript>
-    <div id="falha" class="largura aviso" role="status" hidden>O simulador não carregou. Reabra a página ou <a href="../index.html?assunto=residuos#contato">consulte o atendimento</a>.</div>
+    <div id="falha" class="largura aviso" role="status" hidden>O simulador não carregou. <button type="button" class="botao linha" id="tentar-novamente">Tentar novamente</button> ou <a href="../index.html?assunto=residuos#contato">consulte o atendimento</a>.</div>
     <div class="largura pagina" id="simulador" hidden>
       <form id="configuracao" class="config" aria-label="Configurar simulação" novalidate>
         <div class="resumo-movel"><div><small id="resumo-movel-fonte"></small><strong id="resumo-movel-preco"></strong></div><a class="atalho" href="#resultado">Ver projeção</a></div>

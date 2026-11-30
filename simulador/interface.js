@@ -2,8 +2,8 @@
   'use strict';
 
   const el = id => document.getElementById(id);
-  if (!Array.isArray(window.CATALOGO_RESIDUOS) || !window.CalculoResiduos || !window.PrecosResiduos) {
-    el('falha').hidden = false;
+  if (document.documentElement.dataset.falhaDeScript ||
+      !Array.isArray(window.CATALOGO_RESIDUOS) || !window.CalculoResiduos || !window.PrecosResiduos) {
     return;
   }
   const materiais = new Map(window.CATALOGO_RESIDUOS.map(item => [item.id, item]));
@@ -488,7 +488,6 @@
   for(const uf of 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')) el('uf').add(new Option(uf,uf));
   el('residuo').value=retomarSessao();
   montarMaterial(valor('residuo'));renderizar();
-  mostrar('simulador',true);mostrar('resumo',true);
 
   function reagir(evento) {
     const campo=evento.target;
@@ -549,4 +548,5 @@
       el('texto-copia').focus();el('texto-copia').select();texto('retorno','Use a opção Copiar do navegador com o texto selecionado.');
     }
   });
+  mostrar('simulador',true);mostrar('resumo',true);
 })();
