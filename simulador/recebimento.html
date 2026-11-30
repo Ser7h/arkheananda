@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preços de recebimento e frete | Carbono Circular</title>
+  <link rel="icon" href="../assets/simbolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="simulador.css">
+  <link rel="stylesheet" href="recebimento.css">
+  <script src="recebimento-dados.js" defer></script>
+  <script src="recebimento.js" defer></script>
+</head>
+<body class="guia-recebimento">
+  <header class="cabecalho"><div class="largura barra">
+    <a class="marca" href="../index.html"><img src="../assets/marca.svg" width="597" height="85" alt="ArkheAnanda"></a>
+    <nav aria-label="Navegação"><a href="index.html">Voltar ao simulador</a></nav>
+  </div></header>
+  <main class="largura guia-corpo">
+    <img class="guia-marca" src="../assets/carbono-circular.svg" width="688" height="108" alt="Carbono Circular">
+    <h1>Preços de recebimento e frete</h1>
+    <p class="guia-abertura">Escolha o resíduo para conferir o valor divulgado, quem assume o transporte e o que falta confirmar para o seu lote.</p>
+    <p class="guia-edicao">Consulta às fontes em 30 de novembro de 2026 · <a href="guia-de-recebimento.pdf">Baixar guia em PDF</a></p>
+    <div class="guia-controles"><label for="filtro-situacao">Situação do preço<select id="filtro-situacao"><option value="">Todas</option></select></label><span id="contagem-precos" role="status"></span></div>
+    <noscript><p>Consulte as 20 fichas no <a href="guia-de-recebimento.pdf">guia em PDF</a>.</p></noscript>
+    <section id="lista-precos" aria-label="Preços por resíduo"></section>
+  </main>
+</body>
+</html>

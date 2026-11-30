@@ -79,6 +79,7 @@
     return materiais.has('podas-galhadas')?'podas-galhadas':materiais.keys().next().value;
   }
   function montarPerguntas() {
+    window.ConsultaRecebimento.mostrar(item.id);
     el('unidade').replaceChildren(...item.unidades.map(u=>new Option(unidades[u],u)));
     el('perguntas').replaceChildren(...item.perguntas.map(p=>{
       const box=document.createElement('div'), label=tag('label',p.label), campo=document.createElement('select');
@@ -120,7 +121,7 @@
     mostrar('abrir-frete',!pacote);
   }
   function aplicarFonte() {
-    const padrao={...padraoPreco,'cenario-destino':sugestao.cenario,'pesquisa-perfil':sugestao.perfil,'pesquisa-eixos':sugestao.eixos,
+    const padrao={...padraoPreco,'cenario-destino':'','pesquisa-perfil':sugestao.perfil,'pesquisa-eixos':sugestao.eixos,
       'modo-frete':fonte==='pesquisa'?'pesquisa':'pendente','modo-viagens':fonte==='pesquisa'?'manual':'capacidade','viagens':''};
     preencher(camposPreco,{...padrao,...estado.fontes[fonte]});
     atualizarTarifa();
@@ -306,11 +307,13 @@
     const especifica=item.cotacaoEspecifica || condicionantes.length>0;
     const embargo=especifica && fonte==='comercial';
     const motivo='Esta tabela comercial exige cotação específica para o lote. Para simular, selecione “Minha estimativa ou cotação” e informe uma tarifa.';
-    const restricaoTecnica=doc && cenario.documento ? (window.CompatibilidadePesquisa ? window.CompatibilidadePesquisa.verificar(item.id,cenario,respostas) || '' : 'Verificação da compatibilidade da rota indisponível. Consulte o destino ou use sua cotação específica.') : '';
+    const e=lerEntrada(embargo?[motivo]:[]);
+    const escala=doc && cenario.maximoLoteUnicoT ? {frequencia:valor('frequencia'),massaT:window.CalculoResiduos.calcular(e).massaT} : undefined;
+    const restricaoTecnica=doc && cenario.documento ? (window.CompatibilidadePesquisa ? window.CompatibilidadePesquisa.verificar(item.id,cenario,respostas,escala) || '' : 'Verificação da compatibilidade da rota indisponível. Consulte o destino ou use sua cotação específica.') : '';
     const condicaoPendente=doc && cenario.condicao && !el('condicao-rota').checked;
     const aceiteExigido=doc && cenario.exigeAceiteIdentificado && (!confirmado || !valor('destino-lote'));
     const restricao=restricaoTecnica || (aceiteExigido?'Para considerar o recebimento gratuito, identifique o destino e registre o aceite dele.':condicaoPendente?'Para usar esse preço, confira e selecione a condição da rota na etapa de destinação.':'');
-    const e=lerEntrada(embargo?[motivo]:restricao?[restricao]:[]);
+    if (restricao) e.bloqueiosCotacao.push(restricao);
     const preco=e.baseTarifa==='t'?e.tarifaPorTonelada:e.baseTarifa==='kg'?e.tarifaPorKg:e.tarifaPorM3;
     if(embargo||restricao){e.tarifaPorTonelada=null; e.tarifaPorKg=null; e.tarifaPorM3=null; e.tarifaRejeitoPorT=null;}
     const comFretePesquisa=e.modoFrete==='pesquisa';

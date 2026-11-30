@@ -44,8 +44,8 @@
       ordem.splice(preferido,1);
       ordem.unshift(preferido);
     }
-    destino.replaceChildren(...ordem.map(i=>new Option(cen[i].rotulo+' · '+(cen[i].tarifaDerivada || real.format(cen[i].valor)+'/'+unidade(cen[i].unidade)),String(i))));
-    if (!cen.length) destino.add(new Option('Sem preço documental para esta rota',''));
+    destino.replaceChildren(new Option('Aguardar cotação do lote',''),
+      ...ordem.map(i=>new Option(cen[i].rotulo+' · '+(cen[i].tarifaDerivada || real.format(cen[i].valor)+'/'+unidade(cen[i].unidade)),String(i))));
     destino.disabled=!cen.length;
     const frete=window.ReferenciaFrete;
     const perfis=frete?.opcoes(id) || [];
@@ -67,7 +67,7 @@
     const valor=el('cenario-destino').value;
     const c=valor===''?null:cenarios(id)[Number(valor)];
     const limite=material(id).limite;
-    if (!c) return {limite,nota:limite || 'Nenhum preço público aplicável foi identificado.'};
+    if (!c) return {limite,nota:'A destinação fica a cotar. Para simular com outra base, escolha uma referência e confira sua data, local e abrangência.'};
     return {...c,classe:nivel(c),limite,documento:window.REFERENCIAS_DESTINO.fontes[c.fonte],
       documentoTecnico:window.REFERENCIAS_DESTINO.fontes[c.fonteTecnica]};
   }

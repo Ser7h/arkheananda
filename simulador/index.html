@@ -8,6 +8,7 @@
   <title>Simulador de destinação de resíduos | ArkheAnanda</title>
   <link rel="icon" href="../assets/simbolo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="simulador.css">
+  <link rel="stylesheet" href="recebimento.css">
   <script>
     (() => {
       const raiz = document.documentElement;
@@ -45,29 +46,31 @@
   <script src="catalogo.js?v=5" defer></script>
   <script src="tarifas-comerciais.js" defer></script>
   <script src="precos.js" defer></script>
-  <script src="referencias-destino.js" defer></script>
+  <script src="referencias-destino.js?v=7" defer></script>
   <script src="atualizacao-ipca.js" defer></script>
   <script src="revisao-agroindustrial.js?v=5" defer></script>
   <script src="precos-graos.js?v=5" defer></script>
   <script src="precos-frutas.js?v=5" defer></script>
-  <script src="precos-cana-madeira.js?v=5" defer></script>
+  <script src="precos-cana-madeira.js?v=7" defer></script>
   <script src="destinadores.js?v=6.3" defer></script>
   <script src="pesquisa-graos-r06.js" defer></script>
   <script src="pesquisa-frutas-r06.js?v=6.1" defer></script>
   <script src="pesquisa-cana-r06.js" defer></script>
   <script src="referencias-frete.js" defer></script>
-  <script src="compatibilidade.js?v=5" defer></script>
+  <script src="recebimento-dados.js" defer></script>
+  <script src="recebimento.js" defer></script>
+  <script src="compatibilidade.js?v=7" defer></script>
   <script src="assessoria.js" defer></script>
   <script src="caso-sementes.js" defer></script>
   <script src="calculo.js" defer></script>
-  <script src="interface-pesquisa.js?v=5" defer></script>
-  <script src="interface.js?v=6.3" defer></script>
+  <script src="interface-pesquisa.js?v=7" defer></script>
+  <script src="interface.js?v=7" defer></script>
 </head>
 <body>
   <a class="pular" href="#configuracao">Pular para o simulador</a>
   <header class="cabecalho"><div class="largura barra">
     <a class="marca" href="../index.html" aria-label="Página inicial da ArkheAnanda"><img src="../assets/marca.svg" width="597" height="85" alt="ArkheAnanda"></a>
-    <nav aria-label="Navegação"><a href="../index.html">Voltar ao site</a><a class="contato-topo" href="../index.html?assunto=residuos#contato">Atendimento</a></nav>
+    <nav aria-label="Navegação"><a href="recebimento.html">Preços por resíduo</a><a href="../index.html">Voltar ao site</a><a class="contato-topo" href="../index.html?assunto=residuos#contato">Atendimento</a></nav>
   </div></header>
   <main>
     <section class="capa largura" aria-labelledby="titulo"><div class="abertura">
@@ -85,6 +88,11 @@
           <div class="conteudo-etapa"><div class="campos">
             <label class="todo" for="residuo">Qual resíduo você quer destinar?<select id="residuo"></select></label>
             <p class="ajuda todo" id="origem-material"></p>
+            <details class="todo ficha-recebimento" id="condicoes-recebimento">
+              <summary>Preço do destinador e frete <small id="situacao-recebimento"></small></summary>
+              <div id="recebimento-material"></div>
+              <a href="recebimento.html">Comparar os 20 resíduos</a>
+            </details>
             <label for="quantidade">Quantidade por lote<input id="quantidade" type="number" min="0" step="any" inputmode="decimal" placeholder="Ex. 8"></label>
             <label for="unidade">Unidade<select id="unidade"></select></label>
             <div class="atalhos-lote todo"><button type="button" id="ver-cenarios">Comparar referências de destino</button><button type="button" id="estimar-frete">Estimar frete pela distância</button></div>
@@ -115,7 +123,7 @@
           <fieldset class="fonte"><legend>Que valores deseja usar no destino?</legend><div class="radios"><label><input type="radio" name="base" value="pesquisa" checked> Referências de pesquisa</label><label><input type="radio" name="base" value="proprio"> Minha estimativa ou cotação</label><label id="opcao-comercial" hidden><input type="radio" name="base" value="comercial"> Tarifa comercial vigente</label><label><input type="radio" name="base" value="exemplo"> Exemplo ilustrativo</label></div></fieldset>
           <p class="explicacao" id="base-info"></p>
           <div class="pesquisa-cenario" id="bloco-pesquisa-destino" hidden>
-            <label for="cenario-destino">Rota ou preço documental para comparar<select id="cenario-destino"></select></label>
+            <label for="cenario-destino">Referência opcional para simular o lote<select id="cenario-destino"></select></label>
             <button type="button" id="referencia-atual" class="link-texto" hidden>Usar a referência sugerida para este resíduo</button>
             <label id="bloco-condicao-rota" for="condicao-rota" class="linha-check" hidden><input type="checkbox" id="condicao-rota"><span id="texto-condicao-rota"></span></label>
             <p id="referencia-destino-nota"></p><div class="citacao" id="referencia-destino-fonte"></div>
@@ -136,7 +144,7 @@
               </details>
             </div>
             <label id="bloco-frete-discriminado" for="frete-discriminado" class="linha-check" hidden><input type="checkbox" id="frete-discriminado">Simular supondo que a referência cobre apenas a destinação na entrada da unidade.</label>
-            <a href="referencias-de-precos.pdf?v=6.1" target="_blank" rel="noopener">Consultar referências dos 20 resíduos (PDF)</a>
+            <a href="referencias-de-precos.pdf?v=6.1" target="_blank" rel="noopener">Consultar a edição anterior das referências comparativas (PDF)</a>
             <p id="outra-rota-biogas" hidden><a href="biodigestao.html" target="_blank" rel="noopener">Comparar com o preço mensal de biodigestão da Sanepar (PR)</a></p>
           </div>
           <div class="campos">

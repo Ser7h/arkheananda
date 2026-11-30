@@ -2,10 +2,18 @@
    O bloqueio abrange só a destinação: o frete e os demais serviços podem ser estimados. */
 (function (raiz) {
   'use strict';
-  function verificar(material, cenario, respostas = {}) {
+  function verificar(material, cenario, respostas = {}, lote = {}) {
     if (!cenario || !Number.isFinite(cenario.valor)) return '';
     const rota = cenario.rotulo.toLocaleLowerCase('pt-BR');
     const dado = id => respostas[id] || '';
+    if (cenario.maximoLoteUnicoT) {
+      if (lote.frequencia !== 'lote')
+        return 'A proposta não especifica em que período se somam as entregas. Use esta comparação somente para um lote único que represente o total a destinar.';
+      if (!Number.isFinite(lote.massaT) || lote.massaT <= 0)
+        return 'Informe a massa total do lote em toneladas ou quilogramas, ou o volume com a densidade, para conferir a faixa de cobrança.';
+      if (lote.massaT > cenario.maximoLoteUnicoT)
+        return 'A massa informada supera a faixa de até '+cenario.maximoLoteUnicoT+' t desta comparação. Solicite cotação para o volume total.';
+    }
     if (cenario.etapaTorta==='pronta' && dado('torta-etapa')==='Torta bruta na saída da usina')
       return 'O custo desta operação usa a massa de composto pronto. Para a massa de torta bruta, selecione a referência de compostagem na entrada do pátio.';
     if (cenario.etapaTorta==='bruta' && dado('torta-etapa')==='Composto de torta pronto para aplicação')
@@ -44,10 +52,14 @@
         }
         break;
       case 'lodo-efluentes-agroindustriais':
+        if (cenario.fonte==='farolLodo2017' && dado('lodo-correntes')!=='Somente águas do processo industrial')
+          return 'O estudo da Farol descreve o tratamento de lodo de flotação agroindustrial. Identifique a origem industrial. Para contribuição sanitária ou mistura de outras origens, solicite cotação específica.';
         if (/(desagu|desidrat|compost|aterro)/.test(rota) && dado('lodo-forma')!=='Torta após desaguamento')
           return 'Esta referência considera lodo desaguado. Informe a forma de retirada. Para lodo líquido ou pastoso, apure o custo de desaguamento e o peso da torta antes de precificar a destinação.';
         break;
       case 'cinzas-fornos-caldeiras':
+        if (cenario.fonte==='heraCinzas2021' && (!dado('cinza-combustivel') || dado('cinza-combustivel')==='Ainda não sei' || !dado('cinza-retencao') || dado('cinza-retencao')==='Ainda não sei'))
+          return 'Informe o combustível e o ponto de recolhimento para identificar as cinzas caracterizadas no laudo.';
         if (/classe ii|não perigos|biomassa/i.test(rota+' '+(cenario.nota||'')) && !['Lenha ou cavaco','Bagaço, casca ou outra biomassa agrícola'].includes(dado('cinza-combustivel')))
           return 'Identifique o combustível antes de testar essa referência para cinzas de biomassa. Cinzas de combustível misto ou de outra origem exigem caracterização e preço do destinador.';
         break;

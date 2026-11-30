@@ -1,0 +1,32 @@
+.ficha-recebimento { min-width:0; padding:.25rem .9rem .65rem; border-left:2px solid var(--argila); background:#f4efe6; }
+.ficha-recebimento > summary { cursor:pointer; padding:.45rem 0; font-weight:700; }
+.ficha-recebimento > summary small { display:block; margin-left:1.1rem; color:var(--texto); font-weight:500; }
+.ficha-recebimento:not([open]) { padding-bottom:.25rem; }
+.ficha-recebimento[open] > a, .guia-edicao a { color:var(--argila); font-weight:650; }
+.dados-recebimento { display:grid; gap:.8rem; margin:.9rem 0; }
+.dados-recebimento dt { font-weight:750; margin-bottom:.15rem; }
+.dados-recebimento dd { margin:0; line-height:1.52; }
+.fontes-recebimento { display:grid; gap:.4rem; padding-left:1.1rem; margin:.35rem 0 1rem; }
+.fontes-recebimento a { overflow-wrap:anywhere; text-underline-offset:.18em; }
+.guia-corpo { max-width:58rem; padding-block:clamp(2rem,4.5vw,4rem); }
+.guia-marca { width:11rem; height:auto; margin-bottom:1.2rem; }
+.guia-corpo h1 { font-family:Georgia,serif; font-size:clamp(2.2rem,5vw,4rem); line-height:1.07; font-weight:400; margin:0 0 .85rem; }
+.guia-abertura { max-width:62ch; font-size:1.05rem; line-height:1.55; }
+.guia-edicao { margin-top:.8rem; font-size:.88rem; }
+.guia-controles { margin-top:2rem; padding-bottom:1.1rem; display:flex; gap:1rem; align-items:end; justify-content:space-between; }
+.guia-controles label { max-width:16rem; width:65%; }
+.guia-controles span { font-size:.85rem; }
+.linha-guia { border-top:1px solid var(--linha); scroll-margin-top:1rem; }
+.linha-guia:last-child { border-bottom:1px solid var(--linha); }
+.linha-guia > summary { padding:1rem .25rem; cursor:pointer; display:grid; grid-template-columns:1fr auto 1rem; gap:.8rem; align-items:center; }
+.linha-guia > summary::-webkit-details-marker { display:none; }
+.linha-guia > summary::after { content:'+'; font-size:1.3rem; }
+.linha-guia[open] > summary::after { content:'−'; }
+.linha-guia > summary span { font-weight:700; }
+.linha-guia > summary small { color:var(--texto); font-size:.82rem; }
+.linha-guia > div { max-width:74ch; padding:0 .25rem .9rem; font-size:.93rem; }
+@media(max-width:540px) {
+  .linha-guia > summary { grid-template-columns:1fr auto; gap:.18rem .6rem; }
+  .linha-guia > summary small { grid-row:2; }
+  .linha-guia > summary::after { grid-column:2; grid-row:1 / 3; }
+}

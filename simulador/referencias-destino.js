@@ -45,7 +45,13 @@
       url: 'https://www.sinj.df.gov.br/sinj/Norma/8793accf940740a4bfb4ac52997cfb58/Resolu_o_60_26_11_2025.html',
       data: '2025-11-26',
       local: 'Distrito Federal',
-      escopo: 'Preço público de disposição de podas e galhadas a partir de 1º de janeiro de 2026. A tabela distingue coleta e destinação e não define a tecnologia da unidade.'
+      escopo: 'O item 6 fixa o preço público por tonelada de podas e galhadas entregue para disposição final no Distrito Federal. O transporte até a unidade é separado.'
+    },
+    adasa2027: {
+      titulo: 'ADASA, Resolução 73/2026, art. 2º e anexo único, serviço 6 (DODF de 27/11/2026, p. 45)',
+      url: 'https://www.sinj.df.gov.br/sinj/BaixarArquivoDiario.aspx?id_file=9255d152-6d82-3fbb-9cf4-8cb444213719#page=45',
+      data: '2026-11-19', local: 'Distrito Federal',
+      escopo: 'Tabela em vigor a partir de 01/01/2027. O anexo prevê a discriminação de CBS e IBS na nota fiscal e sua soma ao preço tabelado.'
     },
     sementes: {
       titulo: 'Campos e Soares, 5º ConReSol, estudo de caso em indústria de sementes, tabela 4',
@@ -173,8 +179,9 @@
     'podas-galhadas': {
       cenarios: [{
         rotulo: 'Disposição de podas e galhadas · preço público do DF em 2026',
-        valor: 34.69, unidade: 't', fonte: 'adasa', evidencia: 'direta',
-        nota: 'Preço por tonelada da destinação no serviço público do Distrito Federal, item 6. A referência não inclui a realização da poda nem identifica trituração como serviço contratado.'
+        valor: 34.69, unidade: 't', fonte: 'adasa', fonteTecnica: 'adasa2027', evidencia: 'direta',
+        nota: 'Em 30/11/2026, o SLU do Distrito Federal cobra R$ 34,69/t pela disposição final de podas e galhadas na Unidade de Recebimento de Entulho. O frete até a unidade é à parte.',
+        notaTecnica: 'Para entregas a partir de 01/01/2027, a Resolução 73/2026 fixa R$ 36,16/t pela disposição, com CBS e IBS acrescidos conforme a nota fiscal. O cálculo desta referência usa a tabela de 2026.'
       }],
       limite: 'Confirmar acesso ao serviço conforme o gerador, o município e a composição da carga. Declarar tocos, solo, madeira de outra origem e necessidade de trituração.'
     },

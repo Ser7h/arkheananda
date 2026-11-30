@@ -99,4 +99,30 @@
     nota: 'O serviço de compostagem de poda e capina foi homologado a R$ 80,00/t em Montes Claros em 2026. A simulação aplica esse valor por analogia à massa orgânica entregue. Calcule o frete do lote separadamente.',
     fonteTecnica: 'substratoDF'
   }, 'Confirme com o pátio a composição, a salinidade e os tratamentos utilizados. Separação de tubetes, manejo fitossanitário e destinação das frações minerais têm custos próprios.');
+
+  fontes.farolLodo2017 = {
+    titulo: 'UTFPR · Gasperini, estudo na unidade Farol, seções 4.1 e 4.2',
+    data: 'Dados de 2016–2017, publicados em 2018', local: 'Concórdia, SC',
+    url: 'https://riut.utfpr.edu.br/jspui/bitstream/1/22856/1/utilizacaocompostagemtratamentolodo.pdf#page=34',
+    escopo: 'O estudo de campo registra o preço cobrado pela unidade para tratamento do lodo e identifica o material recebido como lodo de flotação centrifugado. O transporte de entrada não é discriminado.'
+  };
+  window.adicionarReferenciaAgro('lodo-efluentes-agroindustriais', {
+    rotulo: 'Compostagem de lodo de flotação centrifugado · preço histórico da Farol (2016–2017)',
+    valor: 80, unidade: 't', fonte: 'farolLodo2017', evidencia: 'direta', freteIndeterminado: true,
+    condicao: 'O lodo de flotação da agroindústria já foi centrifugado. A massa informada corresponde ao lodo desaguado entregue à unidade.',
+    nota: 'A Farol cobrava R$ 80,00/t pelo tratamento no período estudado. A referência histórica precisa de nova cotação de recebimento e transporte.'
+  }, null, false);
+
+  fontes.heraCinzas2021 = {
+    titulo: 'Hera Ambiental · proposta 2054/2021, resíduo 3 e condições da disposição',
+    data: '12/05/2021', local: 'São Francisco do Conde, BA',
+    url: 'https://www.acessoinformacao.com.br/transparencia/arquivos/download/019d4f34-bed5-7ba3-9315-9041a2cad6ac-IMWJjU2JmUWqvMyz.pdf#page=42',
+    escopo: 'A proposta à Retec estabelecia R$ 120,75/t para disposição de até 100 t de cinzas industriais secas, mediante laudo. A tabela acrescentava 45% aos sábados, domingos e feriados. O transporte seria contratado à parte e o apoio ao descarte tinha preço próprio.'
+  };
+  window.adicionarReferenciaAgro('cinzas-fornos-caldeiras', {
+    rotulo: 'Disposição de cinzas industriais secas · proposta histórica da Hera (2021)',
+    valor: 120.75, unidade: 't', fonte: 'heraCinzas2021', evidencia: 'direta', maximoLoteUnicoT: 100,
+    condicao: 'O laudo enquadra as cinzas secas no grupo 3 da proposta (Classe II A à época). A entrega ocorre em dia útil, fora de feriado, e o lote representa toda a massa a destinar.',
+    nota: 'A proposta histórica à Retec previa R$ 120,75/t para até 100 t. O documento consultado não informa o período de acumulação. A comparação usa um lote único, sem outras entregas. Frete e eventual apoio ao descarte são adicionais.'
+  }, null, false);
 })();
