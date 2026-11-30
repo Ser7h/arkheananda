@@ -4,7 +4,18 @@
   const el = id => document.getElementById(id);
   const dinheiro = valor => valor.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
   let ultimoId = '';
-  function atualizar(id, massaT, respostas, emPesquisa) {
+  function entregaEmSantos(kg, frequencia, lotesPorPeriodo) {
+    const cotacao = 'Para empresas ou entregas acima de 50 kg no mês, consulte o operador de Santos (SP).';
+    if (!Number.isFinite(kg) || kg <= 0) return 'Informe a massa do lote para comparar com uma entrega residencial avulsa. '+cotacao;
+    if (kg > 50) return 'O lote ultrapassa 50 kg em uma única entrega. '+cotacao;
+    if (frequencia === 'mensal' && Number.isSafeInteger(lotesPorPeriodo) && lotesPorPeriodo > 0) {
+      if (kg > 50 / lotesPorPeriodo) return 'Os lotes informados ultrapassam 50 kg por mês. '+cotacao;
+    } else if (frequencia !== 'lote') {
+      return 'Confirme o total de quilos entregues em cada mês para comparar com a contribuição residencial avulsa. '+cotacao;
+    }
+    return 'Para entrega residencial avulsa em Santos (SP), se todas as entregas do mês somarem até 50 kg, '+kg.toLocaleString('pt-BR', {maximumFractionDigits:6})+' kg × R$ 4,00/kg = '+dinheiro(kg*4)+' por entrega. Empresas consultam o operador. A coleta é cobrada à parte.';
+  }
+  function atualizar(id, massaT, respostas, emPesquisa, frequencia, lotesPorPeriodo) {
     const ficha = emPesquisa && window.FichasDestinadores[id];
     el('pesquisa-operadores').hidden = !ficha;
     if (!ficha) { ultimoId = ''; return null; }
@@ -23,10 +34,7 @@
     const santos = el('comparar-entrega-santos');
     santos.hidden = !ficha.entregaResidencialSantos;
     if (ficha.entregaResidencialSantos) {
-      const kg = massaT * 1000;
-      santos.textContent = Number.isFinite(kg) && kg > 0 && kg <= 50
-        ? 'Para uma entrega avulsa residencial em Santos (SP), se o total mensal for de até 50 kg, '+kg.toLocaleString('pt-BR')+' kg × R$ 4,00/kg = '+dinheiro(kg*4)+' na entrega. Empresas consultam o operador. A coleta é cobrada à parte.'
-        : 'Santos (SP) divulga a contribuição por kg para entregas residenciais avulsas. Para empresas ou volumes mensais acima de 50 kg, o operador calcula o preço individualmente.';
+      santos.textContent = entregaEmSantos(massaT * 1000, frequencia, lotesPorPeriodo);
     }
     const acai = id === 'carocos-frutas' && respostas['caroco-fruta'] === 'Açaí';
     el('comparar-coleta-acai').hidden = !acai;

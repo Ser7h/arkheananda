@@ -18,7 +18,9 @@
   const pesquisa = window.InterfacePesquisa;
   const estados = new Map();
   const chaveSessao='arkheananda.simulador.r03';
-  let item, estado, fonte = 'pesquisa', sugestao, resumoParaCopiar = '', rascunho = '';
+  const canalWhatsApp = el('abrir-whatsapp');
+  const enderecoWhatsApp = canalWhatsApp.href;
+  let item, estado, fonte = 'pesquisa', sugestao, resumoParaCopiar = '';
   const valor = id => el(id).value.trim();
   const escolhido = id => el(id).selectedOptions[0]?.text || 'A confirmar';
   const numero = id => el(id).validity.badInput ? NaN : (el(id).value === '' ? null : el(id).valueAsNumber);
@@ -439,7 +441,7 @@
     if(restricao) ficha.push(['Aplicabilidade do preço ao lote',restricao]);
     if(e.incluirAssessoria) ficha.push(['Assessoria técnica',window.AssessoriaReferencia.descricao(e,r)]);
     const fontes=[];
-    const estudo=window.Destinadores?.atualizar(item.id, r.massaT, respostas, doc);
+    const estudo=window.Destinadores?.atualizar(item.id, r.massaT, respostas, doc, valor('frequencia'), r.lotesPorPeriodo);
     if (estudo) fontes.push({titulo:'Pesquisa de preços de destinadores para este resíduo',texto:estudo.conclusao},...estudo.fontes.map(f=>({titulo:f.titulo,fonte:{titulo:'Consultar o documento',url:f.url,escopo:f.texto}})));
     if(doc) fontes.push({titulo:cenario.rotulo || 'Destino sem referência de preço',texto:unico([cenario.classe,Number.isFinite(cenario.valor)?precoPesquisa:'',cenario.nota,cenario.limite]).join(' · '),fonte:cenario.documento});
     if(doc && cenario.documentoTecnico) fontes.push({titulo:'Fonte complementar da rota',texto:cenario.notaTecnica || 'Evidência técnica sobre a aplicação desta rota ao material.',fonte:cenario.documentoTecnico});
@@ -471,10 +473,20 @@
     el('papel-projecao').replaceChildren(tag('strong',tituloPapel),tag('div',origemPreco+'. '+aviso),tag('div',descritivo));
     resumoParaCopiar=['Simulação de destinação de resíduos | ArkheAnanda / Carbono Circular',origemPreco,tituloPapel,aviso,'','Composição do custo',...contas.map(([k,v])=>k+': '+v),descritivo,
       ...(fontesCopia.length?['','Fontes e cobertura da estimativa',...fontesCopia]:[]),'','Dados do lote',...ficha.map(([k,v])=>k+': '+v),'','Para confirmar',...pendentes,'','Documentos que ajudam',...item.documentos,'','Próximas etapas',...etapas].join('\n');
-    rascunho=['Olá! Gostaria de uma cotação do Carbono Circular para este lote.',
+    const rascunho=['Olá! Gostaria de uma cotação do Carbono Circular para este lote.',
       'Material: '+item.nome+'. Quantidade por lote: '+quantidade+'.',
       'Origem: '+localWhatsApp()+'. Frequência: '+repeticao+'.',
-      'Transporte: '+escopo+'.',origemPreco+'. '+tituloPapel+'.'].join('\n');
+      origemPreco+'.',
+      ...(doc && cenario.documento ? [(restricao?'Referência fora do cálculo: ':'Referência consultada: ')+cenario.rotulo] : []),
+      'Transporte: '+escopo+'.',
+      ...componentes.map(([rotulo,valor])=>rotulo+': '+valor),
+      tituloPapel,
+      ...(recorrente ? [(r.completo?'Projeção':'Subtotal')+' por '+periodo+': '+dinheiro(r.completo?r.totalPeriodo:r.subtotalPeriodo)] : []),
+      ...(hipoteseFrete ? ['O frete foi considerado à parte. Confirmar a cobertura com o destino.'] : [])
+    ].join('\n');
+    const urlWhatsApp = new URL(enderecoWhatsApp);
+    urlWhatsApp.searchParams.set('text',rascunho);
+    canalWhatsApp.href=urlWhatsApp.href;
     if(!el('copia-manual').hidden) el('texto-copia').value=resumoParaCopiar;
   }
 
@@ -535,11 +547,6 @@
   });
   el('imprimir').addEventListener('click',()=>window.print());
   el('abrir-frete').addEventListener('click',()=>{el('etapa-frete').open=true;el('modo-frete').focus();});
-  const canal=el('abrir-whatsapp'), whatsapp=canal.href;
-  canal.addEventListener('click',()=>{
-    const url=new URL(whatsapp); url.searchParams.set('text',rascunho); canal.href=url.href;
-    setTimeout(()=>{canal.href=whatsapp;},0);
-  });
   el('copiar').addEventListener('click',async()=>{
     try {
       await navigator.clipboard.writeText(resumoParaCopiar); texto('retorno','Resumo copiado.'); mostrar('copia-manual',false);
